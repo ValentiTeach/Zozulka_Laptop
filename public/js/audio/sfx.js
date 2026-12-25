@@ -10,6 +10,10 @@ const FX = {
   page: () => { noise({ len: .09, v: .1, hp: 700, lp: 4200 }); N([['A4', .02, .04], ['C#5', .06, .06]], { v: .07 }); },
   open: () => N([['A4', 0, .04], ['C#5', .04, .04], ['E5', .08, .08]], { v: .09 }), close: () => N([['E5', 0, .04], ['C#5', .04, .04], ['A4', .08, .07]], { v: .08 }),
   note: () => N([['C#6', 0, .06], ['A5', .07, .1]], { v: .08 }), no: () => N([['A3', 0, .09], ['A3', .13, .14]], { duty: .5, v: .1 }),
+  screw: () => { for (let i = 0; i < 6; i++) { const at = wake().currentTime + i * .045; noise({ len: .018, v: .1, hp: 2600, lp: 8000, at }); tone({ f: 240 + i * 26, len: .016, v: .05, type: 'triangle', at }); } }, // викрутка
+  snap: () => { noise({ len: .03, v: .26, hp: 900, lp: 6000 }); tone({ f: 420, to: 150, len: .05, v: .16, type: 'triangle' }); }, // засувка, роз'єм
+  wipe: () => noise({ len: .16, v: .07, hp: 1800, lp: 5200 }),
+  win: () => N([['A4', 0, .08], ['C#5', .09, .08], ['E5', .18, .08], ['A5', .27, .3]], { v: .1, duty: .5 }),
   coin: () => N([['B5', 0, .06], ['E6', .06, .22]], { v: .1, duty: .5, hold: .1 }), // надіслано, скопійовано
 };
 export function play(name, x) { if (!sound.sfx || !sound.sv || !wake()) return; try { FX[name]?.(x); } catch { /* без звуку теж працює */ } }
@@ -25,7 +29,7 @@ export function cuckoo(part) {
 export const setSfx = on => { sound.sfx = on; if (on && !sound.sv) sound.sv = .6; save(); if (on) play('on'); };
 
 /* ---------- один слухач на весь сайт ---------- */
-const KEYS = '.key, .chip, .mini, .pt, .deck a, .nav a, .kind, .toc-i, .topic, .hit, .cover, summary'; let mouse = false, tock = 0;
+const KEYS = '.key, .chip, .mini, .pt, .mk, .deck a, .nav a, .kind, .toc-i, .topic, .hit, .cover, summary'; let mouse = false, tock = 0;
 const target = e => { const k = e.target.closest?.(KEYS); return k && !k.disabled ? k : null; };
 addEventListener('pointerdown', e => { mouse = e.pointerType === 'mouse' && !e.button; if (mouse && target(e)) play('down'); }, true);
 addEventListener('pointerup', e => { if (mouse && target(e)) play('up'); }, true);

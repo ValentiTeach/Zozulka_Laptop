@@ -318,6 +318,35 @@ select { width: auto; max-width: 100%; appearance: none; -webkit-appearance: non
 .no3d .ends { display: none; }
 .no3d .pkeys { margin-top: 18px; }
 .pkeys { display: flex; flex-wrap: wrap; gap: 9px; padding: 0 4px; position: relative; }
+/* майстерня: точки поверх 3D, інструменти, завдання */
+.phead2 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; } .phead2 + .lead { max-width: none; margin-top: 6px; }
+.pins { position: absolute; inset: 0; pointer-events: none; }
+.mk { position: absolute; left: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #14181c; font: inherit; font-size: 15px; font-weight: 750; line-height: 22px; cursor: pointer; pointer-events: auto; }
+.mk[hidden] { display: none; }
+.mk::before { content: ''; position: absolute; z-index: -1; inset: 9px; border-radius: 50%; border: 4px solid var(--sun); box-shadow: 0 0 0 2px #14181c, inset 0 0 0 2px #14181c; }
+.mk:not(:empty)::before { background: var(--sun); }
+.mk:not(.first)::before { border-color: #fff; } .mk:not(.first):not(:empty)::before { background: #fff; }
+.mk:hover::before { opacity: 1; transform: scale(1.2); }
+.mk.first::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; border: 3px solid var(--sun); animation: ring 1.3s infinite; pointer-events: none; }
+.pins.busy .mk { opacity: .35; }
+@keyframes ring { to { transform: scale(1.5); opacity: 0; } }
+.now { display: none; position: absolute; left: 0; right: 0; top: 0; padding: 8px 12px; background: rgba(2, 16, 31, .62); font-size: 15px; pointer-events: none; } .now b { display: block; font-size: 17px; }
+.gauge { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(2, 16, 31, .45); pointer-events: none; }
+.gauge::before { content: ''; position: absolute; inset: 0; background: var(--sun); transform: scaleX(var(--p, 0)); transform-origin: 0 0; transition: transform .4s; }
+.tools { display: flex; flex-wrap: wrap; gap: 9px; margin: 18px 4px 0; }
+.tools .want { animation: want .5s 4 alternate; }
+@keyframes want { to { translate: 0 -5px; } }
+.jobs { display: grid; gap: 8px; margin-top: 18px; }
+.job { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; padding: 10px 14px; border: 0; background: var(--wash); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.job:hover { background: var(--sun); color: #14181c; }
+.job span { font-size: 15px; white-space: nowrap; } .job.no { opacity: .6; }
+.crumb2 { font-size: 15px; color: var(--soft); margin-bottom: 6px; }
+.info .why { color: var(--soft); }
+.info .cnt { min-height: 1.5em; margin-top: 8px; font-weight: 650; }
+.paper .tip { margin-top: 12px; padding: 10px 14px; background: var(--wash); color: var(--ink); } .paper .tip.bad { background: var(--badbg); color: var(--bad); }
+.no3d .tools, .no3d .pins { display: none; }
+@media (prefers-reduced-motion: reduce) { .mk.first::after, .tools .want { animation: none; } }
+
 .info h3 { margin: 18px 0 4px; font-size: 18px; }
 .info p + p { margin-top: 12px; }
 .info .row { margin-top: 20px; }
@@ -590,6 +619,8 @@ label > span:first-child { font-weight: 650; }
   .vs-c .seg { gap: 2px; }
   .vs-c .tally { display: none; }
   .bench { height: 84vw; max-height: 50vh; border-radius: 16px; }
+  .now:not([hidden]) { display: block; }
+  .tools { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 14px 20px 14px; scrollbar-width: none; } .tools .key { flex: none; }
   .pkeys { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 12px; scrollbar-width: none; }
   .pkeys .key { flex: none; }
   .stack thead { display: none; }

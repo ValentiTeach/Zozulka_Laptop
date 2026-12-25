@@ -69,6 +69,10 @@ h2, .big, .count, .result { font-size: 30px; }
 .tally i { width: 4px; height: 16px; } .tally.xl i { width: 12px; height: 60px; } .answer .tally.xl i { width: 12px; height: 40px; }
 .cost .box { box-shadow: inset 0 0 0 4px var(--soft); }
 
+/* точки майстерні: піксельна рамка, а сам ноутбук під ними гладкий */
+.mk::before, .mk.first::after { border-radius: 0; } .mk.first::after { animation-timing-function: steps(5); } .gauge::before { transition-timing-function: steps(6); }
+.job { box-shadow: 0 4px var(--hair); }
+
 /* ---------- поля й повзунок ---------- */
 input[type=text], input[type=search], input[type=number], input[type=password], select, textarea { border-radius: 0; box-shadow: inset 0 4px var(--shade); }
 .paper input:not([type=range]):not([type=checkbox]), .paper select, .paper textarea { box-shadow: inset 0 4px var(--hair), inset 0 0 0 2px var(--hair); }

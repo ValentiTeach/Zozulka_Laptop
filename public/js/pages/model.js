@@ -1,5 +1,5 @@
 // Сторінка моделі: 3D-перегляд, оцінка, для чого підійде, що перевірити.
-import { h, key, icon, press, href, link, byId, price, SRC, TASKS, MODELS, scene, grade, tally, lifeParts, years, num, cores, os, seg, lapCard, lazy3d, compareKey, flatShot, rich, plural, speed, KINDS, risk } from '../ui.js';
+import { h, key, mem, icon, press, href, link, byId, price, SRC, TASKS, MODELS, scene, grade, tally, lifeParts, years, num, cores, os, seg, lapCard, lazy3d, compareKey, flatShot, rich, plural, speed, KINDS, risk } from '../ui.js';
 import { forSale, sale } from './home.js';
 import { row } from './forum.js';
 import { forum } from '../store.js';
@@ -24,7 +24,7 @@ export default function model(page) {
   const spec = [['Категорія', KINDS[m.kind].t], ['Процесор', m.cpu], ['Ядра', m.ct || `${cores(m)}, ${m.cores[1]} ${plural(m.cores[1], 'потік', 'потоки', 'потоків')}`], ['Швидкість', speed(m)], ['Графіка', m.gpu], ['Пам’ять', m.ram], ['Максимум', `${m.ramMax} ГБ`], ['Диск', m.disk], ['Екран', `${String(m.scr).replace('.', ',')}″, ${m.res}`], ['Батарея', m.bat], ['Система', m.mac ? 'macOS' : m.chrome ? `ChromeOS, оновлення до ${m.chrome}` : m.w11 ? 'Windows 11 офіційно' : `${os(m)}, без офіційної Windows 11`], ['Розміри', `${m.mm.join(' × ')} мм`], ['Вага', `${String(m.kg).replace('.', ',')} кг`], ['Рік', String(m.y)]];
   const talks = h('div', { class: 'topics' }), wrap = h('section', { class: 'band' }, h('div', { class: 'in' }, h('h2', null, 'На форумі'), talks, h('p', { class: 'row' }, key('Обговорити цю модель', { icon: 'forum', href: href('new-topic-' + m.id) }))));
   page.end(forum.sub(() => { const L = (forum.list || []).filter(t => t.model === m.id || t.title.includes(m.code)).slice(0, 4); talks.replaceChildren(...(L.length ? L.map(t => row(t)) : [h('p', { class: 'hint' }, 'Про цю модель ще не писали. Станьте першими.')])); }));
-  const mine = forSale(m);
+  const mine = forSale(m); (mem.shop ||= {}).model = m.id; // майстерня одразу знатиме, про який ноутбук ідеться
   return h('div', null,
     h('section', { class: 'band top' }, h('div', { class: 'in mhead' }, viewerBox(page, m), h('div', { class: 'mtext' },
       h('p', { class: 'crumb' }, link('catalog-all', 'Каталог'), ' / ', link('catalog-' + m.kind, KINDS[m.kind].t)), h('h1', { tabindex: -1 }, m.name), h('p', { class: 'lead' }, m.say),
@@ -39,7 +39,7 @@ export default function model(page) {
       h('div', { class: 'paper' }, h('h2', null, 'Для чого підійде'), h('table', { class: 'fit-t' }, h('tbody', null, TASKS.map((t, i) => h('tr', null, h('th', { scope: 'row' }, t), h('td', null, seg(m.t[i])), h('td', null, WORD[m.t[i]])))))))),
     h('section', { class: 'band' }, h('div', { class: 'in duo' },
       h('div', { class: 'paper' }, h('h2', null, 'За що люблять'), li(m.plus, 'plus'), h('h2', null, 'З чим миритися'), li(m.minus, 'close')),
-      h('div', { class: 'paper' }, h('h2', null, 'Перевірте саме в цій моделі'), li(m.check, 'check'), h('p', null, link('guide-check', 'Повний огляд за 15 хвилин')), h('h2', null, 'Що покращити'), h('p', null, rich(m.up))))),
+      h('div', { class: 'paper' }, h('h2', null, 'Перевірте саме в цій моделі'), li(m.check, 'check'), h('p', null, link('guide-check', 'Повний огляд за 15 хвилин')), h('h2', null, 'Що покращити'), h('p', null, rich(m.up)), h('p', null, link('parts', 'Потренуватися розбирати у 3D'))))),
     h('section', { class: 'band' }, h('div', { class: 'in' }, h('h2', null, 'Характеристики'), h('dl', { class: 'spec paper' }, spec.map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))))),
     h('section', { class: 'band' }, h('div', { class: 'in' }, h('h2', null, 'Схожі за ціною'), h('div', { class: 'laps three' }, near(m).map(x => lapCard(page, x))))), wrap);
 }

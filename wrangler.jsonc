@@ -13,5 +13,7 @@
   },
   // база форуму: Cloudflare створить її сам під час першого розгортання
   "d1_databases": [{ "binding": "DB", "database_name": "zozulka-forum" }],
+  // прев’ю гілок (wrangler preview) без цього блока не збирається; бази тут навмисно немає, щоб тести не писали у справжній форум
+  "previews": {},
   "observability": { "enabled": true }
 }
