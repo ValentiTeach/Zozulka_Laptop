@@ -6,23 +6,24 @@ import { cuckoo } from '../audio/sfx.js';
 import { wake } from '../audio/engine.js';
 import { makeParts, stick, ssdBox, coin, frame, steel, merge, label } from './parts.js';
 export { has3d };
+export { workshop } from './workshop.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
-const floor = (k = .3, y = 0) => { const f = new T.Mesh(once('floor', () => new T.PlaneGeometry(40, 40)), new T.ShadowMaterial({ opacity: k, color: 0x02101f })); f.rotation.x = -Math.PI / 2; f.position.y = y; f.receiveShadow = true; return f; };
-const sky = (k = .7) => new T.HemisphereLight(0xffffff, 0x7fb2de, k);
+export const floor = (k = .3, y = 0) => { const f = new T.Mesh(once('floor', () => new T.PlaneGeometry(40, 40)), new T.ShadowMaterial({ opacity: k, color: 0x02101f })); f.rotation.x = -Math.PI / 2; f.position.y = y; f.receiveShadow = true; return f; };
+export const sky = (k = .7) => new T.HemisphereLight(0xffffff, 0x7fb2de, k);
 
 /* ---------- дрібниці на килимку ---------- */
-function screwdriver() {
+export function screwdriver() {
   const g = new T.Group(), prof = [[0, 0], [.055, .01], [.07, .06], [.062, .2], [.074, .34], [.07, .62], [.05, .72], [.034, .78], [.034, .82], [0, .82]].map(p => new T.Vector2(...p));
   const h = mesh(once('sdh', () => { const q = new T.LatheGeometry(prof, 22); q.rotateZ(-Math.PI / 2); return q; }), std('#ffc933', .45)); const c = mesh(once('sdc', () => { const q = new T.CylinderGeometry(.073, .073, .1, 22); q.rotateZ(Math.PI / 2); return q; }), std('#17181b', .6), .26, 0, 0);
   const s = mesh(once('sds', () => { const q = new T.CylinderGeometry(.018, .018, .95, 12); q.rotateZ(Math.PI / 2); return q; }), steel(), 1.28, 0, 0), t = mesh(once('sdt', () => { const q = new T.ConeGeometry(.018, .07, 6); q.rotateZ(-Math.PI / 2); return q; }), steel(), 1.79, 0, 0); g.add(h, c, s, t); return g;
 }
-function screw() { return once('screwg', () => merge([new T.CylinderGeometry(.036, .036, .02, 14).translate(0, .06, 0), new T.CylinderGeometry(.015, .015, .06, 8).translate(0, .03, 0)])); }
-function syringe() {
+export function screw() { return once('screwg', () => merge([new T.CylinderGeometry(.036, .036, .02, 14).translate(0, .06, 0), new T.CylinderGeometry(.015, .015, .06, 8).translate(0, .03, 0)])); }
+export function syringe() {
   const g = new T.Group(), cyl = (r, l, m, x) => { const q = new T.CylinderGeometry(r, r, l, 20); q.rotateZ(Math.PI / 2); const o = mesh(q, m, x, 0, 0); g.add(o); };
   cyl(.075, .74, std('#e8ecef', .35), 0); cyl(.077, .34, std('#ffc933', .5), .04); cyl(.02, .12, std('#17181b', .5), .43); cyl(.034, .28, std('#c9ced2', .4), -.5); cyl(.07, .02, std('#c9ced2', .4), -.64); cyl(.1, .02, std('#e8ecef', .35), -.37); return g;
 }
-const tray = (w, d, x, z, m) => mesh(once(['tray', w, d].join(), () => frame(w, d, .05, .12, [[0, 0, w - .09, d - .09, .09]])), m, x, 0, z);
+export const tray = (w, d, x, z, m) => mesh(once(['tray', w, d].join(), () => frame(w, d, .05, .12, [[0, 0, w - .09, d - .09, .09]])), m, x, 0, z);
 
 function ruler() { // лінійка килимка: 0-40 см
   const w = 2484 / 600, h = .34, t = once('rul', () => canvasTex(2484, 204, (c, W, H) => { c.fillStyle = '#fff'; c.textAlign = 'center'; for (let i = 0; i <= 400; i += 2) { const x = 12 + i * 6, a = i % 100 === 0 ? 62 : i % 50 === 0 ? 50 : i % 10 === 0 ? 38 : 20; c.globalAlpha = i % 10 ? .55 : .95; c.fillRect(x - (i % 10 ? 1 : 1.6), 0, i % 10 ? 2 : 3.2, a); if (i % 50 === 0) { c.font = `700 72px ${FONT}`; c.fillText(i / 10, x + (i ? 0 : 14), 134); } } }, 8));
@@ -31,7 +32,8 @@ function ruler() { // лінійка килимка: 0-40 см
 
 /* ---------- головна і «Спитай зозульку»: ноутбук, на кришці якого сидить птах ---------- */
 export function perch(box, o = {}) {
-  let view_wide = true, dist = 12, cur = null, next = null, phase = 1, ang = 1.86, px = 0, py = 0, tx = 0, ty = 0, intro = calm.matches ? 1 : 0;
+  let view_wide = true, dist = 12, cur = null, next = null, phase = 1, ang = 1.86, px = 0, py = 0, tx = 0, ty = 0, intro = calm.matches ? 1 : 0, nap = 0;
+  const mask = new T.Group(); // невидимий ноутбук, що закриває собою піксельну пташку й деталі
   const rig = new T.Group(), bird = makeBird(), sy = syringe(), rul = ruler(), band = new T.Mesh(new T.PlaneGeometry(1, .035), new T.MeshBasicMaterial({ color: 0xffc933, toneMapped: false }));
   band.rotation.x = -Math.PI / 2; bird.group.scale.setScalar(.72);
   const view = new View(box, {
@@ -54,10 +56,14 @@ export function perch(box, o = {}) {
       if (cur) { // птах їде на кришці
         const a = -cur.lid.rotation.x, L = cur.dl, q = bird.group; q.position.set(cur.W / 2 - .78, cur.hb + L * Math.sin(a) + .131 + (a < .4 ? .05 : 0), -cur.D / 2 + L * Math.cos(a) - .02 + (Math.sin(a) * .0));
       }
-      place(v); if (bird.tick(dt, t, calm.matches)) live = true; return live || !calm.matches;
+      place(v); if (bird.tick(dt, t, calm.matches)) live = true;
+      clearTimeout(nap); if (!live && !calm.matches) nap = setTimeout(kick, bird.rest); // поки птах не ворухнеться, відеокарта відпочиває
+      if (cur) { const b = mask.children[0], l = mask.children[1]; b.scale.set(cur.W - .02, cur.hb, cur.D - .02); b.position.y = cur.hb / 2; l.position.copy(cur.lid.position); l.rotation.x = cur.lid.rotation.x; l.children[0].scale.set(cur.W - .02, .05, cur.dl - .02); l.children[0].position.set(0, .03, cur.dl / 2); }
+      return live;
     },
   });
-  const s = view.scene; view.key(-3.2, 8, 4.4, 2.35, 4.4, 1536); s.add(sky(), floor(.32), rig); rig.add(bird.group);
+  { const m = new T.MeshBasicMaterial({ colorWrite: false }), q = new T.BoxGeometry(1, 1, 1), l = new T.Group(); l.add(new T.Mesh(q, m)); mask.add(new T.Mesh(q, m), l); mask.visible = false; }
+  const s = view.scene, ground = floor(.32); view.key(-3.2, 8, 4.4, 2.35, 4.4, 1536); s.add(sky(), ground, rig); rig.add(bird.group, mask);
   const matB = std('#2a7dc3', .75), g = new T.Group(); rig.add(g);
   // килимок: відсіки з деталями
   g.add(tray(1.36, 1.0, -2.72, -1.95, matB), tray(1.0, .95, -2.62, -.86, matB), tray(1.75, .86, 2.95, -1.5, matB));
@@ -65,11 +71,11 @@ export function perch(box, o = {}) {
   [[-2.88, -1.06], [-2.7, -.72], [-2.42, -1.08], [-2.86, -.6], [-2.36, -.66], [-2.58, -.9]].forEach(([x, z], i) => { const q = mesh(screw(), steel(), x, .012, z); q.rotation.set(i % 2 ? 1.35 : 0, i, i % 3 ? .2 : 0); if (i % 2) q.position.y = .036; g.add(q); });
   const sd = ssdBox(); sd.position.set(2.72, .012, -1.5); sd.rotation.y = -.06; const cn = coin(); cn.position.set(3.44, .012, -1.5); g.add(sd, cn);
   const dr = screwdriver(); dr.position.set(2.3, .075, .55); dr.rotation.y = .62; dr.visible = !o.tight; sy.position.set(-2.55, .078, .52); sy.rotation.y = -.5; g.add(dr, sy);
-  rul.position.y = .002; band.position.y = .003; rig.add(rul, band); if (o.tight) rig.scale.setScalar(.92);
+  rul.position.y = .002; band.position.y = .003; rig.add(rul, band); view.pixel = { low: [bird.group, g, rul, band], high: [ground], mask }; if (o.tight) rig.scale.setScalar(.92);
 
   function swap(m) {
     if (cur) { rig.remove(cur.group); cur.free(); }
-    cur = makeLaptop(m.spec); cur.show({ ...m.info, paint: m.paint }, 1024); rig.add(cur.group);
+    cur = makeLaptop(m.spec); cur.show({ ...m.info, paint: m.paint }, 1024); rig.add(cur.group); view.pixel.high = [ground, cur.group];
     const z = cur.D / 2 + .1; rul.position.set(-cur.W / 2, .002, z); band.scale.x = cur.W; band.position.set(0, .003, z - .022);
   }
   function place(v) {
@@ -86,7 +92,7 @@ export function perch(box, o = {}) {
     call(n, count, end) { if (calm.matches) { count?.(n, 1); end?.(n); return; } wake(); bird.call(n, (i, half) => { cuckoo(half); if (!half) count?.(i); }, end); kick(); },
     stop() { bird.stop(); },
     birdAt() { return view.at(bird.group.localToWorld(V(.2, .75, 0))); },
-    end() { cur?.free(); view.end(); },
+    end() { clearTimeout(nap); cur?.free(); view.end(); },
   };
 }
 
@@ -97,7 +103,7 @@ export function card(box, m, o = {}) {
   let p = calm.matches ? 1 : 0, goal = p, rot = 0, rotT = 0, lap = null; const hot = o.hot || box;
   const state = { moved: true };
   const view = new View(box, {
-    fov: 22, maxDpr: 2, pix: 2, env: .95, onfit(v, w, h) { const r = w / h; const q = Math.max(1, 1.13 / r); v.cam.position.set(0, 4.5 * (q > 1 ? .5 + q * .5 : 1), 11.2 * q); v.cam.lookAt(0, .86, 0); },
+    fov: 22, maxDpr: 2, env: .95, onfit(v, w, h) { const r = w / h; const q = Math.max(1, 1.13 / r); v.cam.position.set(0, 4.5 * (q > 1 ? .5 + q * .5 : 1), 11.2 * q); v.cam.lookAt(0, .86, 0); },
     frame(v, dt) {
       if (state.moved && !calm.matches) { state.moved = false; const b = box.getBoundingClientRect(), H = innerHeight; goal = clamp((H * 1.0 - b.top) / (H * .34)); }
       const a = near(p, goal, 7, dt), r = near(rot, rotT, 8, dt), go = Math.abs(a - p) > .0008 || Math.abs(r - rot) > .0008; p = a; rot = r;
@@ -113,7 +119,7 @@ export function card(box, m, o = {}) {
 }
 
 /* ---------- перегляд моделі: крутити пальцем, кришка, розміри, аркуш A4 ---------- */
-function drag(el, on) {
+export function drag(el, on) {
   let id = null, x = 0, y = 0;
   el.style.touchAction = 'pan-y'; el.style.cursor = 'grab';
   el.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; id = e.pointerId; x = e.clientX; y = e.clientY; el.setPointerCapture(id); el.style.cursor = 'grabbing'; });
@@ -175,9 +181,8 @@ export function anatomy(box, o = {}) {
   // решту деталей «втоплюємо» в колір килимка, вибрану малюємо зверху
   function ghost(v, c) {
     c.save(); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = .8 * f; c.fillStyle = getComputedStyle(box).getPropertyValue('--mat') || '#2273b5'; c.fillRect(0, 0, v.w, v.h); c.restore();
-    keep.clear(); const t = sel; A.root.traverse(q => { if (q.isMesh) { keep.set(q, q.visible); q.visible = q.userData.k === t; } }); sg.visible = false;
-    const c0 = document.createElement('canvas'); c0.width = v.w; c0.height = v.h; const real = v.cx, af = v.o.after; v.cx = c0.getContext('2d'); v.o.after = null; v.draw(); v.cx = real; v.o.after = af; c.drawImage(c0, 0, 0);
-    keep.forEach((vis, q) => { q.visible = vis; }); sg.visible = true;
+    keep.clear(); const t = sel; A.root.traverse(q => { if (q.isMesh) { keep.set(q, q.visible); q.visible = q.visible && q.userData.k === t; } }); sg.visible = false;
+    v.pass(v.w, v.h); keep.forEach((vis, q) => { q.visible = vis; }); sg.visible = true;
   }
   const names = ['lid', 'panel', 'kb', 'pad', 'cooler', 'board', 'ram', 'wifi', 'cmos', 'jack', 'ssd', 'battery', 'bottom'];
   const tags = () => names.map(n => { const [x, y] = view.at(A.tagOf(n, tmp)); return { k: n, x, y }; });

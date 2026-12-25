@@ -1,5 +1,8 @@
 // ФУНКЦІЙНІ ОСОБЛИВОСТІ МОДЕЛЕЙ для 3D: порти, клавіатура, тачпад, колір, петлі.
-// Розміри, діагональ і пропорції екрана беруться з каталогу. Логотипів і фірмових візерунків немає навмисно.
+// Розміри, діагональ і пропорції екрана беруться з каталогу. Логотипів немає навмисно, решта якнайближче до справжніх.
+// Риси серії (look): nub колір стіка, stripe смужки на кнопках, keys форма клавіш і розкладка (tp ThinkPad, pc звичайна, mac),
+// cap / ink колір клавіш і літер, ua колір українських літер, fp сканер пальця, low нижні кнопки тачпада,
+// grill динаміки (top смуга над клавіатурою, side обабіч), notch виріз камери, wasd кольорові клавіші
 // Порти зліва, справа й ззаду, від заднього краю до переднього:
 // c USB-C, a USB-A, h HDMI, d mini DisplayPort, v VGA, r мережа, j навушники, p живлення, s картка пам'яті, k смарткартка, x решітка, o дисковод
 const blk = { deck: '#28292c', lid: '#1e1f22' }, gry = { deck: '#3a3d42', lid: '#34373c' }, slv = { deck: '#b7bbc0', lid: '#bcc1c6', metal: .8, rough: .36 };
@@ -21,4 +24,20 @@ const F = {
   p5540: ['p a h c j', 's a', '', { deck: '#1e1f22', lid: '#b9bec3', lidMetal: .82, stick: 0 }], zb15g5: ['r a a s', 'j d h c c p', '', { deck: '#4c5056', lid: '#5a5f66', metal: .65, thick: 1 }],
   cb3100: ['c a j', 'a c', '', { deck: '#2a2c30', lid: '#26282c', bump: 1 }], cb11g8: ['c a s j', 'c a', '', { deck: '#34373d', lid: '#30333a', bump: 1 }], l300e: ['c a h s', 'j a c', '', { deck: '#222326', lid: '#1c1d20', bump: 1, turn: 1 }],
 };
-export const facts = id => { const [l = 'c a', r = 'j a', b = '', x = {}] = F[id] || []; const s = t => t.split(' ').filter(Boolean); return { l: s(l), r: s(r), b: s(b), ...x }; };
+const TP = { nub: '#c4142c', stripe: '#c4142c', keys: 'tp', fp: 1 }, DL = { nub: '#2c3b4d', keys: 'pc' }, HP = { nub: '#54585e', keys: 'pc', fp: 1 }, MAC = { keys: 'mac', cap: '#1a1b1d', well: 1, stick: 0 };
+const set = (o, ids, x) => ids.split(' ').forEach(id => { o[id] = { ...o[id], ...x }; });
+const LOOK = {};
+set(LOOK, 't440 t440p l440 t450 x250 t460 t470 a485 t480 t480s x280 t490 x390 t495 t14g1i t14g1a t14g2 t14g3 x1c8 t430 t420s p52 p53', TP);
+set(LOOK, 'e5440 e5450 e7450 e7470 l5490 l5400 l7400 l5420 p5540 p7540 cb3100', DL);
+set(LOOK, '840g3 840g5 840g6 840g7 845g7 840g8 pb6460 zb15g5', HP);
+set(LOOK, 'mbam1 mbam2', MAC);
+set(LOOK, 't440 t440p l440', { stripe: '' }); // суцільний тачпад без окремих кнопок
+set(LOOK, 't14g2 t14g3', { fp: 0 }); // сканер у кнопці живлення
+set(LOOK, 'e5440 e5450 e7450 e7470 l5490 l5400 840g3 pb6460 p7540 zb15g5 t430 t420s', { low: 1 });
+set(LOOK, '840g5 840g6 840g7 845g7 840g8 zb15g5 x1c8 p52 p53 pav15', { grill: 'top' });
+set(LOOK, 't430 t420s mbam1 p5540', { grill: 'side' });
+set(LOOK, 'mbam2', { notch: 1 });
+set(LOOK, '840g7 845g7 840g8', { cap: '#2b2d31' });
+set(LOOK, 'pav15', { cap: '#c4c8cc', ink: '#3a3f45', well: 0 }); set(LOOK, 'x515', { cap: '#3b3e43' });
+set(LOOK, 'nitro5', { ink: '#ff4b3a', wasd: '#ff4b3a' }); set(LOOK, 'tuf15', { wasd: '#e9eef2' });
+export const facts = id => { const [l = 'c a', r = 'j a', b = '', x = {}] = F[id] || []; const s = t => t.split(' ').filter(Boolean); return { l: s(l), r: s(r), b: s(b), ...LOOK[id], ...x }; };

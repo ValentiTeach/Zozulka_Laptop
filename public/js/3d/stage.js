@@ -8,14 +8,14 @@ export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 let R = null, buf = null, failed = false, env = null;
 const views = new Set();
-export const PIX = 2; // розмір пікселя 3D-сцен; 1 повертає гладку картинку
+export const PIX = 2; // розмір пікселя для пташки й дрібниць на килимку. Самі ноутбуки завжди гладкі
 let raf = 0, last = 0, slow = 0, quality = 1;
 
 export function gl() {
   if (R || failed) return R;
   try {
     buf = document.createElement('canvas');
-    R = new T.WebGLRenderer({ canvas: buf, antialias: false, alpha: true, powerPreference: 'high-performance' });
+    R = new T.WebGLRenderer({ canvas: buf, antialias: true, alpha: true, powerPreference: 'high-performance' });
     R.setPixelRatio(1);
     R.setSize(64, 64, false);
     R.setClearColor(0x000000, 0);
@@ -63,6 +63,7 @@ export function bin(root) {
   });
 }
 
+const size = new T.Vector2(), plain = new T.MeshBasicMaterial();
 export class View {
   // box: елемент, який задає розмір; opts: {fov, frame(view,dt,t)->bool, maxDpr, shadow}
   constructor(box, opts = {}) {
@@ -89,8 +90,8 @@ export class View {
     this.dpr = d; this.cw = w; this.ch = h;
     const pw = Math.round(w * d), ph = Math.round(h * d);
     if (pw !== this.w || ph !== this.h) { this.w = this.cv.width = pw; this.h = this.cv.height = ph; }
-    // 3D малюється дрібним кадром і збільшується без згладжування: один піксель сцени = pix пікселів екрана
-    const k = this.o.pix ?? PIX; this.rw = Math.max(1, Math.ceil(w / k)); this.rh = Math.max(1, Math.ceil(h / k)); this.k = k * d;
+    // піксельний шар малюється дрібним кадром і збільшується без згладжування: один його піксель = PIX пікселів екрана
+    this.rw = Math.max(1, Math.ceil(w / PIX)); this.rh = Math.max(1, Math.ceil(h / PIX)); this.k = PIX * d;
     this.cam.aspect = w / h; this.o.onfit?.(this, w, h); this.cam.updateProjectionMatrix();
     this.dirty = true; kick();
   }
@@ -101,16 +102,26 @@ export class View {
     l.shadow.mapSize.set(map, map); l.shadow.radius = 5; l.shadow.bias = -.0006; l.shadow.normalBias = .012;
     this.scene.add(l, l.target); return l;
   }
+  // один прохід: кадр w×h у спільному буфері, потім на canvas виду зі збільшенням k
+  pass(w, h, k = 1) {
+    const r = gl(), s = r.getSize(size); if (s.x < w || s.y < h) r.setSize(Math.max(s.x, w), Math.max(s.y, h), false);
+    r.setViewport(0, 0, w, h); r.setScissor(0, 0, w, h); r.clear(); r.render(this.scene, this.cam);
+    this.cx.imageSmoothingEnabled = k === 1; this.cx.drawImage(buf, 0, buf.height - h, w, h, 0, 0, w * k, h * k);
+  }
+  // pixel: { low: [...], high: [...], mask }. low малюється пікселями поверх гладкого high, mask ховає те, що за ноутбуком
   draw() {
-    const r = gl(); if (!r || !this.w) return;
-    const s = r.getSize(new T.Vector2()), { rw, rh, k } = this;
-    if (s.x < rw || s.y < rh) r.setSize(Math.max(s.x, rw), Math.max(s.y, rh), false);
-    const H = buf.height;
-    r.setViewport(0, 0, rw, rh); r.setScissor(0, 0, rw, rh);
-    r.clear(); r.render(this.scene, this.cam);
+    const r = gl(), p = this.pixel; if (!r || !this.w) return;
     this.cx.clearRect(0, 0, this.w, this.h);
-    this.cx.imageSmoothingEnabled = false;
-    this.cx.drawImage(buf, 0, H - rh, rw, rh, 0, 0, rw * k, rh * k);
+    if (!p) this.pass(this.w, this.h);
+    else {
+      const show = (l, v) => l.forEach(o => { o.visible = v; }), was = p.low.map(o => o.visible);
+      // тіні рахуємо раз для всієї сцени, обидва проходи беруть готові
+      this.scene.overrideMaterial = plain; r.setViewport(0, 0, 1, 1); r.setScissor(0, 0, 1, 1); r.render(this.scene, this.cam); this.scene.overrideMaterial = null; r.shadowMap.autoUpdate = false;
+      try {
+        show(p.low, false); this.pass(this.w, this.h);
+        p.low.forEach((o, i) => { o.visible = was[i]; }); show(p.high, false); p.mask.visible = true; this.pass(this.rw, this.rh, this.k);
+      } finally { p.low.forEach((o, i) => { o.visible = was[i]; }); show(p.high, true); p.mask.visible = false; r.shadowMap.autoUpdate = true; }
+    }
     this.o.after?.(this, this.cx);
   }
   // координата точки сцени у пікселях блоку

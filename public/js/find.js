@@ -2,6 +2,7 @@
 import { h, key, icon, href, go, mem, price, plural, lifeLine, plain, grade } from './ui.js';
 import { parse, drop, search, searchText, norm } from './search.js';
 import { GUIDE, PARTS, CHECKS, COSTS } from './data/guide.js';
+import { JOBS, STEPS } from './data/repair.js';
 import { CATS } from './data/topics.js';
 import { forum } from './store.js';
 import { play } from './audio/sfx.js';
@@ -27,6 +28,7 @@ const flat = b => { const out = []; const walk = x => { if (typeof x === 'string
 let docs = null;
 export const DOCS = () => docs ||= [
   ...GUIDE.map(g => ({ kind: 'Довідник', title: g.title, text: `${g.lead} ${flat((g.body || []).filter(b => b[0] !== 'src').map(b => b.slice(1)))} ${g.widget === 'check' ? flat(CHECKS.map(c => [c.t, c.how])) : ''} ${g.widget === 'cost' ? flat(COSTS.map(c => [c.t, c.d])) : ''}`, lead: plain(g.lead), r: 'guide-' + g.id })),
+  ...Object.entries(JOBS).map(([k, j]) => ({ kind: 'Майстерня', title: j.t, text: j.steps.map(x => STEPS[x].t).join(' ') + ' розібрати ремонт', lead: `Розбір у 3D крок за кроком, близько ${j.min} хв`, r: 'parts-fix-' + k })),
   ...Object.entries(PARTS).map(([k, p]) => ({ kind: 'Деталі', title: p.t, text: `${p.what} ${p.test} ${p.swap}`, lead: p.what, r: 'parts-' + k })),
 ];
 let tl = null, td = [];

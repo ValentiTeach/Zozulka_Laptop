@@ -59,7 +59,7 @@ export function makeBird() {
   [.07, -.07].forEach(z => { g.add(mesh(once('lg', () => new T.CylinderGeometry(.016, .018, .16, 10)), leg, .02, -.1, z)); for (const [x, r] of [[.05, .5], [.05, -.35], [-.045, 0]]) { const t = mesh(once('to', () => { const q = new T.CylinderGeometry(.013, .009, .1, 8); q.rotateZ(Math.PI / 2); return q; }), leg, .02 + x, -.176, z + Math.sin(r) * .045); t.rotation.y = -r; g.add(t); } });
   g.scale.setScalar(1);
 
-  let look = 0, lookT = 0, nextLook = 1.6, calls = 0, phase = -1, onCount = null, done = null;
+  let look = 0, lookT = 0, nextLook = performance.now() + 1600, calls = 0, phase = -1, onCount = null, done = null;
   const CU = 1.02; // тривалість одного «ку-ку»
   const api = {
     group: g, head, foot: -.182,
@@ -77,12 +77,13 @@ export function makeBird() {
         bow = hit(.16, .12) * 1 + hit(.56, .14) * .8; jawA = hit(.15, .09) + hit(.55, .11) * .9; tl = bow; hop = hit(.16, .1) * .03;
         if (phase >= 1) { api.said++; api.half = 0; phase = 0; calls--; if (!calls) { phase = -1; done?.(api.said); } }
       }
-      if (!calm && (nextLook -= dt) < 0) { nextLook = 1.4 + Math.random() * 3.4; lookT = (Math.random() - .5) * 1.5; }
+      if (!calm && performance.now() > nextLook) { nextLook = performance.now() + 1400 + Math.random() * 3400; lookT = (Math.random() - .5) * 1.5; }
       look = near(look, calls ? 0 : lookT, 9, dt);
       head.rotation.y = look; head.rotation.z = -bow * .34; jaw.rotation.z = -jawA * .5; upper.rotation.z = jawA * .12;
       body.rotation.z = -bow * .3; body.position.y = hop; tail.rotation.z = -.22 - tl * .32; wings.forEach((w, i) => { w.rotation.x = (i ? .18 : -.18) + (i ? 1 : -1) * bow * .14; });
-      return calls > 0 || !calm;
+      return calls > 0 || look !== (calls ? 0 : lookT);
     },
+    get rest() { return Math.max(60, nextLook - performance.now()); }, // скільки мс птах ще сидітиме нерухомо
   };
   return api;
 }

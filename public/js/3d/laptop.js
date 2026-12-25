@@ -60,23 +60,25 @@ export function canvasTex(w, h, draw, aniso = 4) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso; return t;
 }
-export const PIXEL = "'Zozulka Pixel', Fixel, sans-serif";
 export const FONT = "Fixel, 'Segoe UI', system-ui, sans-serif";
 
 /* ---------- клавіатура з українською розкладкою ---------- */
 const UA = { Q: 'Й', W: 'Ц', E: 'У', R: 'К', T: 'Е', Y: 'Н', U: 'Г', I: 'Ш', O: 'Щ', P: 'З', '[': 'Х', ']': 'Ї', '\\': 'Ґ', A: 'Ф', S: 'І', D: 'В', F: 'А', G: 'П', H: 'Р', J: 'О', K: 'Л', L: 'Д', ';': 'Ж', "'": 'Є', Z: 'Я', X: 'Ч', C: 'С', V: 'М', B: 'И', N: 'Т', M: 'Ь', ',': 'Б', '.': 'Ю' };
 const FH = .56; // висота верхнього ряду
-function layout(num) {
+function layout(num, kind) {
   const out = [], row = (y, h, list) => { let x = 0; for (const [s, w] of list) { out.push({ s, x, y, w, h }); x += w; } };
-  const one = s => [...s].map(c => [c, 1]);
-  row(0, FH, [['Esc', 1], ...Array.from({ length: 12 }, (_, i) => ['F' + (i + 1), .875]), ['Home', .875], ['End', .875], ['Ins', .875], ['Del', .875]]);
-  row(FH, 1, [...one('`1234567890-='), ['Bksp', 2]]);
-  row(FH + 1, 1, [['Tab', 1.5], ...one('QWERTYUIOP[]'), ['\\', 1.5]]);
-  row(FH + 2, 1, [['Caps', 1.75], ...one("ASDFGHJKL;'"), ['Enter', 2.25]]);
-  row(FH + 3, 1, [['Shift', 2.25], ...one('ZXCVBNM,./'), ['Shift', 2.75]]);
-  row(FH + 4, 1, [['Fn', 1], ['Ctrl', 1.1], ['Win', 1], ['Alt', 1], ['', 5.4], ['Alt', 1], ['Prt', 1], ['Ctrl', 1]]);
-  const ax = 12.5, a = 2.5 / 3, y = FH + 4;
-  [['PgUp', 0, 0], ['▲', 1, 0], ['PgDn', 2, 0], ['◀', 0, 1], ['▼', 1, 1], ['▶', 2, 1]].forEach(([s, i, j]) => out.push({ s, x: ax + i * a, y: y + j * .5, w: a, h: .5 }));
+  const one = s => [...s].map(c => [c, 1]), F = w => Array.from({ length: 12 }, (_, i) => ['F' + (i + 1), w]), mac = kind === 'mac';
+  if (mac) row(0, FH + .2, [['esc', 1.56], ...F(1.04), ['', .96]]);
+  else row(0, FH, kind === 'pc' ? [['Esc', 1], ...F(.9), ['PrtSc', 1.1], ['Ins', 1], ['Del', 1.1]] : [['Esc', 1], ...F(.875), ['Home', .875], ['End', .875], ['Ins', .875], ['Del', .875]]);
+  const y0 = mac ? FH + .2 : FH;
+  row(y0, 1, [...one('`1234567890-='), [mac ? '⌫' : 'Bksp', 2]]);
+  row(y0 + 1, 1, [['Tab', 1.5], ...one('QWERTYUIOP[]'), ['\\', 1.5]]);
+  row(y0 + 2, 1, [['Caps', 1.75], ...one("ASDFGHJKL;'"), ['Enter', 2.25]]);
+  row(y0 + 3, 1, [['Shift', 2.25], ...one('ZXCVBNM,./'), ['Shift', 2.75]]);
+  const y = y0 + 4, arrows = mac || kind === 'pc';
+  row(y, 1, mac ? [['fn', 1], ['⌃', 1], ['⌥', 1], ['⌘', 1.25], ['', 5], ['⌘', 1.25], ['⌥', 1]] : kind === 'pc' ? [['Ctrl', 1.1], ['Fn', 1], ['Win', 1], ['Alt', 1], ['', 5.4], ['Alt', 1], ['Ctrl', 1.1]] : [['Fn', 1], ['Ctrl', 1.1], ['Win', 1], ['Alt', 1], ['', 5.4], ['Alt', 1], ['Prt', 1], ['Ctrl', 1]]);
+  const ax = arrows ? 11.6 : 12.5, a = (15 - ax) / 3;
+  [['PgUp', 0, 0], ['▲', 1, 0], ['PgDn', 2, 0], ['◀', 0, 1], ['▼', 1, 1], ['▶', 2, 1]].forEach(([s, i, j]) => { if (!arrows || s[0] !== 'P') out.push({ s, x: ax + i * a, y: y + j * .5, w: a, h: .5 }); });
   if (num) {
     const nx = 15.25, w = .88;
     const g = [['', '', '', ''], ['Num', '/', '*', '-'], ['7', '8', '9', '+'], ['4', '5', '6', ''], ['1', '2', '3', 'Ent'], ['0', '', '.', '']];
@@ -84,41 +86,64 @@ function layout(num) {
   }
   return out;
 }
-const KW = num => num ? 18.77 : 15, KD = FH + 5;
+const KW = num => num ? 18.77 : 15;
 
-export function keyboard(num, tint = '#ffc933', base = '#202226') {
-  return once('kb' + num + tint + base, () => {
-    const keys = layout(num), W = KW(num), pos = [], nor = [], uv = [], idx = [];
-    const g = .055, up = .075, hgt = .085; // щілина, звуження, висота (у кроках клавіш)
+// Клавіша - округлений острівець; у ThinkPad нижній край вигнутий «усмішкою».
+export function keyboard(num, look = {}) {
+  const { keys: kind = 'pc', cap = '#1b1c1f', ink = '#eef1f3', ua = ink, wasd = '' } = look;
+  return once(['kb', num, kind, cap, ink, ua, wasd].join(), () => {
+    const keys = layout(num, kind), W = KW(num), KD = FH + 5 + (kind === 'mac' ? .2 : 0), pos = [], nor = [], uv = [], idx = [];
+    const g = kind === 'mac' ? .07 : .075, slope = .035, hgt = .085; // щілина, звуження, висота (у кроках клавіш)
+    const edge = (x0, x1, z0, z1, ra, rb) => { const p = [], arc = (cx, cz, r, a) => { for (let i = 0; i <= 3; i++) { const t = (a + i / 3) * Math.PI / 2; p.push([cx + r * Math.cos(t), cz + r * Math.sin(t), Math.cos(t), Math.sin(t)]); } }; arc(x1 - rb, z1 - rb, rb, 0); arc(x0 + rb, z1 - rb, rb, 1); arc(x0 + ra, z0 + ra, ra, 2); arc(x1 - ra, z0 + ra, ra, 3); return p; };
+    const put = (x, y, z, nx, ny, nz, side) => { pos.push(x, y, z); nor.push(nx, ny, nz); uv.push(side ? .0015 : x / W, side ? .9985 : 1 - z / KD); return pos.length / 3 - 1; };
     for (const k of keys) {
-      const x0 = k.x + g, x1 = k.x + k.w - g, z0 = k.y + g, z1 = k.y + k.h - g, i = up * .55;
-      const b = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], t = [[x0 + i, hgt, z0 + i], [x1 - i, hgt, z0 + i], [x1 - i, hgt, z1 - i], [x0 + i, hgt, z1 - i]];
-      const quad = (p, n, side) => {
-        const o = pos.length / 3;
-        for (const v of p) { pos.push(...v); nor.push(...n); uv.push(side ? .0015 : v[0] / W, side ? .9985 : 1 - v[2] / KD); }
-        idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
-      };
-      quad(t, [0, 1, 0], false);
-      quad([b[0], b[1], t[1], t[0]], [0, .45, -.9], true); quad([b[1], b[2], t[2], t[1]], [.9, .45, 0], true);
-      quad([b[2], b[3], t[3], t[2]], [0, .45, .9], true); quad([b[3], b[0], t[0], t[3]], [-.9, .45, 0], true);
+      const x0 = k.x + g, x1 = k.x + k.w - g, z0 = k.y + g, z1 = k.y + k.h - g, s = Math.min(k.w, k.h), ra = .09, rb = kind === 'tp' && s > .6 ? .26 : .09;
+      const lo = edge(x0, x1, z0, z1, ra, rb), hi = edge(x0 + slope, x1 - slope, z0 + slope, z1 - slope, ra, rb), n = lo.length;
+      const c = put((x0 + x1) / 2, hgt, (z0 + z1) / 2, 0, 1, 0), t0 = c + 1; for (const p of hi) put(p[0], hgt, p[1], 0, 1, 0);
+      const b0 = pos.length / 3; for (let i = 0; i < n; i++) { put(lo[i][0], 0, lo[i][1], lo[i][2] * .92, .38, lo[i][3] * .92, true); put(hi[i][0], hgt, hi[i][1], hi[i][2] * .5, .86, hi[i][3] * .5, true); }
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(c, t0 + j, t0 + i, b0 + i * 2, b0 + i * 2 + 1, b0 + j * 2, b0 + j * 2, b0 + i * 2 + 1, b0 + j * 2 + 1); }
     }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
     geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
     const px = num ? 82 : 96;
     const map = canvasTex(Math.round(W * px), Math.round(KD * px), (c, w, h) => {
-      c.fillStyle = base; c.fillRect(0, 0, w, h); c.textBaseline = 'alphabetic';
+      c.fillStyle = cap; c.fillRect(0, 0, w, h); c.textBaseline = 'alphabetic';
       for (const k of keys) {
         if (!k.s) continue;
-        const x = k.x * px, y = k.y * px, kh = k.h * px, long = k.s.length > 1;
-        c.fillStyle = '#eef1f3'; c.font = `${long ? 500 : 600} ${long ? 17 : 34}px ${FONT}`;
-        if (kh < 60) { c.font = `500 ${long ? 16 : 20}px ${FONT}`; c.textAlign = 'center'; c.fillText(k.s, x + k.w * px / 2, y + kh * .62); c.textAlign = 'left'; continue; }
-        c.fillText(k.s, x + 17, y + (long ? 34 : 43));
-        if (UA[k.s]) { c.fillStyle = tint; c.font = `600 32px ${FONT}`; c.textAlign = 'right'; c.fillText(UA[k.s], x + k.w * px - 16, y + kh - 17); c.textAlign = 'left'; }
+        const x = k.x * px, y = k.y * px, kh = k.h * px, long = k.s.length > 1; c.fillStyle = wasd && 'WASD'.includes(k.s) ? wasd : ink; c.font = `${long ? 500 : 600} ${long ? 17 : 32}px ${FONT}`;
+        if (kh < 80) { c.font = `500 ${long ? 16 : 20}px ${FONT}`; c.textAlign = 'center'; c.fillText(k.s, x + k.w * px / 2, y + kh * .62); c.textAlign = 'left'; continue; }
+        c.fillText(k.s, x + 19, y + (long ? 36 : 44));
+        if (UA[k.s]) { c.fillStyle = ua; c.globalAlpha = .82; c.font = `600 28px ${FONT}`; c.textAlign = 'right'; c.fillText(UA[k.s], x + k.w * px - 20, y + kh - 20); c.textAlign = 'left'; c.globalAlpha = 1; }
       }
     }, 8);
-    return { geo, mat: new T.MeshStandardMaterial({ map, roughness: .52 }), W, D: KD };
+    return { geo, mat: new T.MeshStandardMaterial({ map, roughness: .55 }), W, D: KD };
   });
+}
+// стік між G, H і B: ніжка й шорстка шапочка
+export const nub = (color, x, y, z) => mesh(once('nub', () => { const q = new T.SphereGeometry(.036, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2); q.scale(1, .62, 1); return q; }), std(color, .85), x, y, z, false);
+// решітка динаміка: ряди отворів, намальовані на прозорій смужці
+const holes = () => once('holes', () => { const t = canvasTex(64, 64, (c, w) => { c.clearRect(0, 0, w, w); c.fillStyle = '#08090a'; for (const [x, y] of [[16, 16], [48, 48]]) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); } }); t.wrapS = t.wrapT = T.RepeatWrapping; return new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }); });
+const grill = (w, d) => once(['grill', w, d].join(), () => { const q = new T.PlaneGeometry(w, d), u = q.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / .045, u.getY(i) * d / .045); q.rotateX(-Math.PI / 2); return q; });
+
+// Нерухомі деталі зливаємо в одну геометрію на матеріал: замість сотні викликів відеокарти лишається десяток.
+export function fuse(g, skip = []) {
+  const sets = new Map();
+  for (const o of g.children) { if (!o.isMesh || skip.includes(o)) continue; const k = o.material.uuid + o.castShadow; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(o); }
+  const v = new T.Vector3(), q4 = new T.Quaternion(), sc = new T.Vector3();
+  for (const L of sets.values()) {
+    if (L.length < 2) continue; let nv = 0, ni = 0; for (const o of L) { nv += o.geometry.attributes.position.count; ni += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; }
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let a = 0, b = 0;
+    for (const o of L) {
+      o.updateMatrix(); q4.copy(o.quaternion); sc.set(1 / o.scale.x, 1 / o.scale.y, 1 / o.scale.z); const q = o.geometry, p = q.attributes.position, n = q.attributes.normal;
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrix).toArray(P, (a + i) * 3); v.fromBufferAttribute(n, i).multiply(sc).applyQuaternion(q4).normalize().toArray(N, (a + i) * 3); }
+      U.set(q.attributes.uv.array, a * 2); const c = q.index ? q.index.count : p.count; for (let i = 0; i < c; i++) I[b + i] = a + (q.index ? q.index.getX(i) : i); a += p.count; b += c;
+      if (!q.userData.shared) q.dispose();
+    }
+    const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(P, 3)); q.setAttribute('normal', new T.BufferAttribute(N, 3)); q.setAttribute('uv', new T.BufferAttribute(U, 2)); q.setIndex(new T.BufferAttribute(I, 1));
+    g.remove(...L); g.add(mesh(q, L[0].material, 0, 0, 0, L[0].castShadow));
+  }
+  return g;
 }
 
 /* ---------- стилі корпусів ---------- */
@@ -130,15 +155,15 @@ const S = {
   air: { deck: '#c3c6ca', lid: '#c9ccd0', rough: .33, metal: .86, bez: [.085, .085, .13], r: .14, stick: 0, pad: [1.22, .8] },
   home: { deck: '#9ba1a8', lid: '#8f969e', rough: .45, metal: .45, bez: [.08, .1, .18], r: .1, stick: 0, pad: [1.05, .72], num: 1 },
   mini: { deck: '#2a2c30', lid: '#26282c', rough: .7, metal: 0, bez: [.1, .1, .2], r: .13, stick: 0, pad: [1, .55] },
-  game: { deck: '#25262b', lid: '#18191e', rough: .42, metal: .2, bez: [.08, .09, .2], r: .1, stick: 0, pad: [1.05, .72], num: 1, rear: .24, tint: '#ff6b57' },
+  game: { deck: '#25262b', lid: '#18191e', rough: .42, metal: .2, bez: [.08, .09, .2], r: .1, stick: 0, pad: [1.05, .72], num: 1, rear: .24 },
 };
 
 export function drawScreen(c, w, h, { code = '', sub = '', years = 0, grade = 'good', line = '' }) {
   const bg = { good: '#ffc933', mid: '#ffffff', old: '#23303b' }[grade] || '#ffc933', ink = grade === 'old' ? '#e9eef2' : '#14181c';
   c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   const m = w * .07;
-  let fs = h * .56; c.font = `400 ${fs}px ${PIXEL}`;
-  const tw = c.measureText(code).width; if (tw > w - m * 2) { fs *= (w - m * 2) / tw; c.font = `400 ${fs}px ${PIXEL}`; }
+  let fs = h * .46; c.font = `800 ${fs}px ${FONT}`;
+  const tw = c.measureText(code).width; if (tw > w - m * 2) { fs *= (w - m * 2) / tw; c.font = `800 ${fs}px ${FONT}`; }
   c.fillText(code, m - fs * .04, h * .52);
   c.font = `600 ${h * .105}px ${FONT}`; c.fillText(sub, m, h * .70); c.font = `500 ${h * .085}px ${FONT}`; c.globalAlpha = .78; c.fillText(line, m, h * .82); c.globalAlpha = 1;
   // засічки років: стільки, скільки накувала зозулька
@@ -156,21 +181,25 @@ export function makeLaptop(spec) {
   g.add(mesh(slab(W, D, hb, st.r, .018, 7, wedge), deckM));
 
   // клавіатура: колодязь, клавіші, стік
-  const kb = keyboard(num, st.tint), pitch = Math.min((W - .22) / kb.W, .193), kw = kb.W * pitch, kd = kb.D * pitch;
+  const kb = keyboard(num, st), side = st.grill === 'side' ? .5 : .22, pitch = Math.min((W - side) / kb.W, .193), kw = kb.W * pitch, kd = kb.D * pitch;
   const kz = -D / 2 + rear + (spec.body === 'ws' ? .3 : .2) + kd / 2, top = hb;
-  g.add(mesh(slab(kw + .05, kd + .05, .004, .05, .001, 4), dark, 0, top - .002, kz, false));
+  // клавіші стоять у заглибині: темній або, як у сріблястих моделей, у колір корпусу
+  g.add(mesh(slab(kw + .05, kd + .05, .004, .05, .001, 4), st.well === 0 ? std(new T.Color(st.deck).multiplyScalar(.62).getStyle(), .5, st.metal) : dark, 0, top - .002, kz, false));
   const keys = mesh(kb.geo, kb.mat, -kw / 2, top + .001, kz - kd / 2, false); keys.scale.setScalar(pitch); g.add(keys);
-  if (st.stick) {
-    const s = mesh(once('nub', () => new T.CylinderGeometry(.034, .03, .035, 18)), std('#ffc933', .75), -kw / 2 + 6.62 * pitch, top + .026, kz - kd / 2 + (FH + 2.98) * pitch, false); g.add(s);
-  }
+  const nubC = st.nub || '#33363b'; if (st.stick) g.add(nub(nubC, -kw / 2 + 6.62 * pitch, top + .016, kz - kd / 2 + (FH + 2.98) * pitch));
+  if (st.grill === 'side') { const gw = (W - kw) / 2 - .1; [-1, 1].forEach(s => { const q = mesh(grill(gw, kd * .92), holes(), s * (kw / 2 + (W - kw) / 4 + .01), top + .0012, kz, false); g.add(q); }); }
+  if (st.grill === 'top') g.add(mesh(grill(kw * .8, .1), holes(), -kw * .04, top + .0012, kz - kd / 2 - .1, false));
   // тачпад
-  let pz = kz + kd / 2 + .07; const [pw, pd] = [Math.min(st.pad[0], W * .42), Math.min(st.pad[1], D / 2 - pz - (st.stick ? .22 : .1))];
+  let pz = kz + kd / 2 + .07; const [pw, pd] = [Math.min(st.pad[0], W * .42), Math.min(st.pad[1], D / 2 - pz - (st.stick ? .22 : .1) - (st.low ? .08 : 0))];
   const px = num ? -.3 : -.02 * (st.stick ? 1 : 0), light = st.metal > .3, padM = std(st.padc || (light ? new T.Color(st.deck).multiplyScalar(.9).getStyle() : '#' + new T.Color(st.deck).lerp(new T.Color('#5a5d63'), .22).getHexString()), light ? .4 : .48, st.metal);
   if (st.stick && st.btn !== 0) {
     const bg = slab(pw / 3 - .01, .095, .012, .02, .005, 3);
     [-1, 0, 1].forEach(i => g.add(mesh(bg, padM, px + i * pw / 3, top - .003, pz + .05, false)));
+    if (st.stripe) [-1, 1].forEach(i => g.add(mesh(slab(pw / 3 - .05, .012, .003, .005, .001, 2), std(st.stripe, .6), px + i * pw / 3, top + .008, pz + .088, false)));
     pz += .115;
   }
+  if (st.low) { const bg = slab(pw / 2 - .008, .085, .012, .02, .005, 3); [-1, 1].forEach(i => g.add(mesh(bg, padM, px + i * pw / 4, top - .003, pz + pd + .06, false))); }
+  if (st.fp) g.add(mesh(slab(.13, .13, .004, .03, .001, 4), std('#6b7076', .4, .5), px + pw / 2 + .32, top - .001, pz + pd * .4, false), mesh(slab(.105, .105, .004, .022, .001, 4), std('#101114', .25), px + pw / 2 + .32, top + .0005, pz + pd * .4, false));
   g.add(mesh(slab(pw + .014, pd + .014, .003, .05, .001, 5), dark, px, top - .0015, pz + pd / 2, false), mesh(slab(pw, pd, .006, .045, .002, 5), padM, px, top - .002, pz + pd / 2, false));
   // порти, решітка, ніжки
   const unit = once('box1', () => new T.BoxGeometry(1, 1, 1)), steel = std('#a4aab0', .4, .6), rim = std('#6b7076', .5, .3);
@@ -202,13 +231,20 @@ export function makeLaptop(spec) {
   const asp = spec.wide || 16 / 9, di = (spec.scr || 14) * .254, sw = Math.min(W - .09, di * asp / Math.hypot(asp, 1)), sh = Math.min(sw / asp, dl - .17), rest = dl - sh, bt = Math.max(.07, Math.min(rest * .38, .2)), bb = rest - bt;
   const flat = (w, h, m, y, z, rr) => { const o = new T.Mesh(once(['pl', w, h, rr].join(), () => { const q = new T.ShapeGeometry(rrect(w, h, rr), 5); uvBox(q, w, h); q.rotateX(Math.PI / 2); return q; }), m); o.position.set(0, y, z); lid.add(o); return o; };
   flat(W - .02, dl - .02, std('#0d0e10', .62), -.0012, dl / 2, st.r * .85);
+  // обрамлення матриці: м'який бортик, об який спирається кришка
+  { const e = .022, m = std('#17181b', .85), bar = (w, d, x, z) => lid.add(mesh(slab(w, d, .006, Math.min(w, d) / 2.1, .002, 3), m, x, -.0065, z, false)); bar(W - .1, e, 0, dl - .035); bar(e, dl - .16, -W / 2 + .035, dl / 2); bar(e, dl - .16, W / 2 - .035, dl / 2); }
   const smat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   const screen = flat(sw, sh, smat, -.0026, bb + sh / 2, .012);
-  flat(.03, .03, std('#2b3036', .2), -.003, dl - bt / 2, .014);
-  const bar = spec.body === 'air' || (st.metal > .5 && !st.thick) || spec.body === 'home', hr = st.thick ? .055 : st.turn ? .06 : .036, hl = bar ? W * .74 : st.turn ? .5 : .36;
+  if (st.notch) flat(.26, .085, std('#0d0e10', .62), -.0031, bb + sh - .036, .02);
+  // камера: лінза в кільці, індикатор і два мікрофони
+  const cz = st.notch ? bb + sh - .034 : dl - Math.max(.052, bt / 2), eye = (r, m, x, y) => { const q = mesh(once('eye' + r, () => new T.CylinderGeometry(r, r, .003, 18)), m, x, y, cz, false); lid.add(q); };
+  eye(.021, std('#26292e', .4), 0, -.004); eye(.011, std('#0a1420', .08), 0, -.0055); eye(.0045, std('#dfe6ea', .4), .062, -.004); if (!st.notch) [-.3, .3].forEach(x => eye(.0055, rub, x, -.004));
+  const one = spec.body === 'air' || (st.metal > .5 && !st.thick) || spec.body === 'home', hr = st.thick ? .055 : st.turn ? .06 : .036, hl = one ? W * .74 : st.turn ? .5 : .36;
   const hz = once(['hinge', hr, hl].join(), () => { const c = new T.CylinderGeometry(hr, hr, hl, 16); c.rotateZ(Math.PI / 2); return c; });
-  if (bar) lid.add(mesh(hz, dark, 0, -.01, .012, false)); else [-1, 1].forEach(s => lid.add(mesh(hz, st.thick || st.turn ? steel : dark, s * (W / 2 - .52), -.004, .016, false)));
-  // стрічка веб-камери
+  if (one) lid.add(mesh(hz, dark, 0, -.01, .012, false)); else [-1, 1].forEach(s => lid.add(mesh(hz, st.thick || st.turn ? steel : dark, s * (W / 2 - .52), -.004, .016, false)));
+  // виїмка під палець спереду
+  g.add(mesh(slab(.5, .012, .012, .005, .002, 2), dark, 0, hb - .012, D / 2 - .004, false));
+  fuse(g, [keys]); fuse(lid, [screen]);
   const api = {
     group: g, lid, screen, W, D, H, hb, dl, spec,
     open(a) { lid.rotation.x = -a; screen.visible = a > .06; },

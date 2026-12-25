@@ -2,6 +2,7 @@
 // Робить три речі: справжні адреси сторінок із власними заголовками, карту сайту та форум /api.
 import { MODELS, KINDS } from '../public/js/data/models.js';
 import { GUIDE, PARTS } from '../public/js/data/guide.js';
+import { JOBS, STEPS } from '../public/js/data/repair.js';
 import { TOPICS, CATS } from '../public/js/data/topics.js';
 import { yearsG } from '../public/js/life.js';
 
@@ -10,7 +11,7 @@ const PAGES = {
   '': ['Зозулька, каталог ноутбуків', 'Каталог хороших і середніх ноутбуків, здебільшого б/в: ціни в гривнях, слабкі місця, 3D-моделі, розбір на деталі, огляд перед купівлею та форум.'],
   catalog: ['Каталог ноутбуків', 'Розумний пошук розуміє запити «до 10 тисяч для навчання» чи «легкий з Windows 11». Ціни, слабкі місця й оцінка, скільки ноутбук ще прослужить.'],
   compare: ['Порівняння ноутбуків', 'До трьох моделей поруч в одному масштабі: ціна, швидкість, пам’ять, вага і ремонтопридатність.'],
-  parts: ['Розбір ноутбука у 3D', 'Тринадцять деталей: як перевірити кожну, скільки коштує заміна і чи впорається новачок.'],
+  parts: ['Розбір ноутбука у 3D', 'Майстерня у браузері: додайте пам’ять, замініть SSD, батарею чи термопасту на 3D-ноутбуці й зберіть його назад.'],
   guide: ['Довідник про б/в ноутбуки', 'Що брати, як перевіряти, скільки коштує довести до ладу. З цінами 2026 року.'],
   cuckoo: ['Спитай зозульку', 'Виберіть модель, розкажіть про її стан, і зозуля накує, скільки років вона ще прослужить.'],
   forum: ['Форум про ноутбуки', 'Поради щодо покупки, ремонт, Windows і Linux, оголошення. Без реєстрації.'],
@@ -88,7 +89,7 @@ async function info(slug, db) {
   if (n === 'model') { const m = MODELS.find(x => x.id === a); return m ? { t: `${m.name}: ${m.isNew ? 'ціна' : 'ціна б/в'}, характеристики, що перевірити`, d: `${m.say} Ціна ${f(m.p[0])}–${f(m.p[1])} ₴, прослужить ще близько ${m.life} ${yearsG(m.life)}.`, img: `img/m/${m.id}.webp` } : null; }
   if (n === 'catalog' && a) return KINDS[a] ? { t: `${KINDS[a].t}: ноутбуки з цінами`, d: KINDS[a].d } : a === 'all' ? { t: PAGES.catalog[0], d: PAGES.catalog[1] } : null;
   if (n === 'guide' && a) { const g = GUIDE.find(x => x.id === a); return g ? { t: g.title, d: g.lead } : null; }
-  if (n === 'parts' && a) { const p = PARTS[a]; return p ? { t: `${p.t} ноутбука: перевірка і заміна`, d: `${p.what} ${p.test}` } : null; }
+  if (n === 'parts' && a) { if (a === 'view') return { t: 'Деталі ноутбука у 3D: як перевірити і скільки коштує заміна', d: 'Тринадцять деталей: як перевірити кожну, скільки коштує заміна і чи впорається новачок.' }; const J = a.startsWith('fix-') && JOBS[a.slice(4)]; if (J) return { t: `${J.t}: розбір ноутбука у 3D крок за кроком`, d: J.steps.map(k => STEPS[k].t).join(', ') + '.' }; const p = PARTS[a]; return p ? { t: `${p.t} ноутбука: перевірка і заміна`, d: `${p.what} ${p.test}` } : null; }
   if (n === 'compare' && a) { const L = a.split('-').map(x => MODELS.find(m => m.id === x)).filter(Boolean); return L.length ? { t: `${L.map(m => m.name).join(' чи ')}: порівняння`, d: PAGES.compare[1] } : null; }
   if (n === 'forum' && a) return CATS[a] ? { t: `${CATS[a].t}, форум`, d: CATS[a].d } : null;
   if (n === 'topic') { let t = null; if (ID.test(a) && db) { await open(db); t = await db.prepare('SELECT title, text FROM topics WHERE id = ?').bind(a).first(); } return t ? { t: t.title, d: t.text.replace(/\s+/g, ' ').slice(0, 180) } : null; }
@@ -105,7 +106,7 @@ export async function handle(req, env) {
   if (url.pathname === '/robots.txt') return new Response(`User-agent: *\nDisallow: /api/\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   if (url.pathname === '/sitemap.xml') {
     let T = []; try { await open(env.db); T = (await env.db.prepare('SELECT id, last FROM topics ORDER BY last DESC LIMIT 1000').all()).results; } catch { /* без бази карта сайту все одно працює */ }
-    const L = [...Object.keys(PAGES).filter(p => p !== 'new'), ...Object.keys(KINDS).map(k => 'catalog-' + k), ...MODELS.map(m => 'model-' + m.id), ...GUIDE.map(g => 'guide-' + g.id), ...Object.keys(PARTS).map(p => 'parts-' + p)].map(p => `<url><loc>${url.origin}/${p}</loc></url>`).concat(T.map(t => `<url><loc>${url.origin}/topic-${t.id}</loc><lastmod>${t.last.slice(0, 10)}</lastmod></url>`));
+    const L = [...Object.keys(PAGES).filter(p => p !== 'new'), ...Object.keys(KINDS).map(k => 'catalog-' + k), ...MODELS.map(m => 'model-' + m.id), ...GUIDE.map(g => 'guide-' + g.id), ...Object.keys(PARTS).map(p => 'parts-' + p), 'parts-view', ...Object.keys(JOBS).map(j => 'parts-fix-' + j)].map(p => `<url><loc>${url.origin}/${p}</loc></url>`).concat(T.map(t => `<url><loc>${url.origin}/topic-${t.id}</loc><lastmod>${t.last.slice(0, 10)}</lastmod></url>`));
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${L.join('\n')}\n</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'max-age=3600' } });
   }
   let slug = ''; try { slug = decodeURIComponent(url.pathname.slice(1)); } catch { slug = '?'; } if (slug === 'index.html' || slug === 'home') return Response.redirect(url.origin + '/', 301); if (slug.length > 1 && slug.endsWith('/')) return Response.redirect(`${url.origin}/${encodeURI(slug.replace(/\/+$/, ''))}`, 301);
