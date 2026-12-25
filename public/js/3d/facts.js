@@ -13,7 +13,8 @@
 //   fp     1 квадрат біля тачпада, swipe смужка, low під стрілками, pad у кутку тачпада, 0 немає або в кнопці живлення
 //   pwr    [від правого краю (мінус - від лівого), від заднього, ширина, глибина, світлодіод]
 //   grill  top над клавіатурою, side обабіч; dots: dot, slot, zig; front динаміки на передньому торці
-//   hinge  drop, steel, bar, wide, flip, in; hingec колір; rear виступ за екраном; vent решітки ззаду
+//   hinge  drop, post, steel, bar, wide, flip, in; hingec колір; rear виступ за екраном; vent решітки ззаду
+//   tail   кольорова вставка ззаду; tag напис лінійки на панелі [слово, від правого краю, від переднього, висота, кут, колір]; marka кут напису на кришці
 //   media  окремі кнопки над клавіатурою; chin індикатори під екраном; badge напис під екраном (порожній - назва моделі); marks знаки на кришці; shut шторка камери; trim полірована фаска
 const PORTS = {
   t440: ['p a v x', 'j s a d r', ''], t440p: ['a v x d', 'j a o', 'p r'], l440: ['a r v d x', 'j a o', 'p'],
@@ -35,48 +36,49 @@ const PORTS = {
 };
 
 /* ---------- родини ---------- */
-const led = ['dot', -.8, .86, '#a8121f'];
-const TP = { deck: '#2b2c2e', lid: '#242527', rough: .74, deckTex: 'grain', lidTex: 'grain', r: .055, keys: 'tp', cap: '#1d1e20', nub: '#c4142c', stripe: '#c4142c', stick: 1, btn: 3, fp: 1, pwr: [.3, .14, .1, .1, 1], hinge: 'drop', marks: [led], badge: ['', .07, 1] };
+const tpw = ['text', .82, .86, 'ThinkPad', .13, '#b9bec4'];
+const TP = { deck: '#2b2c2e', lid: '#242527', rough: .74, deckTex: 'grain', lidTex: 'grain', r: .055, keys: 'tp', cap: '#1d1e20', nub: '#c4142c', stripe: '#c4142c', stick: 1, btn: 3, fp: 1, pwr: [.3, .14, .1, .1, 1], hinge: 'drop', hingec: '#63676c', marks: [tpw], marka: .6, tag: ['ThinkPad', .34, .24, .105, .45, '#b9bec4'], badge: ['', .07, 1] };
+const NEW = { ...TP, hinge: 'post' }; // з T470: короткі сріблясті петлі
 const DL = { stripe: '', deck: '#2a2b2e', lid: '#2b2c2f', rough: .7, deckTex: 'grain', r: .08, keys: 'dell', cap: '#1a1b1d', nub: '#1b1c1e', ring: '#2f7fc1', stick: 1, btn: 3, low: 2, pad: [1, .5], pwr: [.28, .12, .11, .07, 1], hinge: 'drop', marks: [['disc', 0, .5, .3]] };
-const HP = { stripe: '', deck: '#b9bdc1', lid: '#bdc1c5', metal: .75, rough: .4, r: .1, keys: 'hp', cap: '#1c1d20', nub: '#4b4f55', stick: 1, btn: 2, fp: 'low', trim: '#e6eaed', hinge: 'bar', marks: [['disc', 0, .52, .26]] };
+const HP = { stripe: '', well: 'tray', deck: '#b9bdc1', lid: '#bdc1c5', metal: .75, rough: .4, r: .1, keys: 'hp', cap: '#1c1d20', nub: '#4b4f55', stick: 1, btn: 2, fp: 'low', trim: '#e6eaed', hinge: 'bar', marks: [['disc', 0, .52, .26]] };
 const MAC = { keys: 'mac', cap: '#17181a', well: 'cut', stick: 0, uni: 1, gloss: 1, hinge: 'bar', metal: .86, rough: .36, pr: .05, notch2: 1, edge: .02 };
 const GAME = { rough: .55, metal: 0, stick: 0, game: 1, hinge: 'in', vent: 0 };
 const LOOK = {
   // ThinkPad 2013: суцільний тачпад із п'ятьма зонами, сканер-смужка
   ...each('t440 t440p l440', { ...TP, btn: 0, stripe: '', pad: [1, .74], fp: 'swipe' }), t450: { ...TP, fp: 'swipe' }, x250: { ...TP, fp: 'swipe', pad: [.88, .48] },
-  ...each('t460 t470 a485 t480', { ...TP, pad: [1, .57] }), ...each('t480s t490 t495 t14g1i t14g1a', { ...TP, shut: 1, pad: [1, .57] }), ...each('x280 x390', { ...TP, shut: 1, pad: [.98, .52] }),
+  t460: { ...TP, pad: [1, .57] }, ...each('t470 a485 t480', { ...NEW, pad: [1, .57] }), ...each('t480s t490 t495 t14g1i t14g1a', { ...NEW, shut: 1, pad: [1, .57] }), ...each('x280 x390', { ...NEW, shut: 1, pad: [.98, .52] }),
   // сканер у кнопці живлення
-  t14g2: { ...TP, fp: 0, shut: 1, pad: [1.04, .58], pwr: [.3, .14, .13, .1, 1] }, t14g3: { ...TP, fp: 0, shut: 1, pad: [1.1, .58], pwr: [.28, .14, .16, .08, 1], bt: .1 },
-  x1c8: { ...TP, shut: 1, pad: [1, .56], grill: 'top', gd: .13, dots: 'dot', deck: '#262729', lid: '#1f2022', r: .07 },
+  t14g2: { ...NEW, fp: 0, shut: 1, pad: [1.04, .58], pwr: [.3, .14, .13, .1, 1] }, t14g3: { ...NEW, fp: 0, shut: 1, pad: [1.1, .58], pwr: [.28, .14, .16, .08, 1], bt: .1 },
+  x1c8: { ...TP, hingec: '', shut: 1, pad: [1, .56], grill: 'top', gd: .13, dots: 'dot', deck: '#262729', lid: '#1f2022', r: .07 },
   // старі: сталеві петлі, окремі кнопки гучності, динаміки обабіч, індикатори під екраном
   t430: { ...TP, pad: [.78, .4], low: 2, fp: 'swipe', grill: 'side', gw: .13, hinge: 'steel', thick: 1, chin: 4, media: [.36, .15, 5, .11, .06, .13, '#2b5c9e'], kt: .3, pwr: [.36, .14, .13, .09, 1] },
   t420s: { ...TP, keys: 'tp7', enter: '#2a4b7c', cap: '#202123', pad: [.76, .38], low: 2, fp: 'swipe', grill: 'side', gw: .13, hinge: 'steel', thick: 1, chin: 5, media: [.36, .15, 5, .11, .05, .1, '#2b5c9e'], kt: .22, pwr: [1.0, .11, .2, .06, 1] },
-  ...each('p52 p53', { ...TP, grill: 'top', gd: .14, low: 3, pad: [1, .5], thick: 1, kt: .38, shut: 1, pwr: [.24, .16, .1, .1, 1], hx: .62 }),
+  ...each('p52 p53', { ...TP, grill: 'top', gd: .14, low: 3, pad: [1, .5], thick: 1, kt: .38, shut: 1, hinge: 'steel', pwr: [.24, .16, .1, .1, 1], hx: .62 }),
   // Latitude
-  e5440: { ...DL, deck: '#2c2d30', lid: '#5b5e62', lidMetal: .4, lidRough: .5, base: '#26272a' }, e5450: { ...DL, lid: '#3b3d41', lidMetal: .3, lidRough: .5 },
-  e7450: { ...DL, lid: '#2a2b2d', lidRough: .8, base: '#5a5d61', baseMetal: .5 }, e7470: { ...DL, lid: '#2c2d30', lidRough: .8 },
+  e5440: { ...DL, hingec: '#6d7176', deck: '#2c2d30', lid: '#5b5e62', lidMetal: .4, lidRough: .5, base: '#26272a' }, e5450: { ...DL, hingec: '#3c3f43', lid: '#3b3d41', lidMetal: .3, lidRough: .5 },
+  e7450: { ...DL, lid: '#2a2b2d', lidRough: .8, base: '#5a5d61', baseMetal: .5 }, e7470: { ...DL, hingec: '#b3b7bc', lid: '#2c2d30', lidRough: .8 },
   l5490: { ...DL, btn: 2, lid: '#2e2f32', pad: [1, .52] }, l5400: { ...DL, btn: 2, deck: '#36383b', lid: '#3c3e42', cap: '#1e1f22', pad: [1, .52] },
-  l7400: { ...DL, stick: 0, btn: 0, split: 0, deck: '#303236', lid: '#9a9ea3', lidMetal: .8, lidRough: .42, lidTex: 'brush', base: '#8a8e93', baseMetal: .6, pad: [1, .52] },
-  l5420: { ...DL, stick: 0, low: 0, deck: '#4a4c50', lid: '#55585c', cap: '#25262a', pad: [1.15, .67], pk: 1, pwr: 0 },
+  l7400: { ...DL, stick: 0, btn: 0, low: 2, well: 'tray', deck: '#a3a6a9', lid: '#a3a6a9', metal: .6, rough: .46, deckTex: '', lidTex: '', hinge: 'bar', hingec: '#8d9195', pad: [1.05, .56], pwr: [.24, .16, .14, .14, 1] },
+  l5420: { ...DL, stick: 0, low: 0, well: 'tray', hingec: '#5d6165', deck: '#8f9296', lid: '#a0a3a7', base: '#7d8084', metal: .2, rough: .6, cap: '#25262a', pad: [1.15, .67], pk: 1, pwr: 0 },
   // EliteBook і ZBook
   '840g3': { ...HP, low: 2, pad: [1, .52], grill: 'top', gd: .07, dots: 'dot', pwr: [-.24, .1, .14, .06, 1] }, ...each('840g5 840g6', { ...HP, pad: [1.1, .64], grill: 'top', gd: .12, dots: 'dot', pwr: [-.24, .11, .14, .06, 1] }),
   ...each('840g7 845g7 840g8', { ...HP, pad: [1.12, .65], grill: 'side', gw: .1, dots: 'zig', pk: 1, kt: .2 }),
-  pb6460: { ...HP, trim: '', deck: '#5b5c5d', lid: '#626365', metal: .55, rough: .46, deckTex: 'brush', lidTex: 'brush', low: 2, pad: [.9, .46], fp: 0, hinge: 'steel', thick: 1, kt: .36, media: [2.45, .17, 4, .12, .05, .16], pwr: [-.3, .16, .16, .06, 1] },
-  zb15g5: { ...HP, trim: '', deck: '#4a4c50', lid: '#505256', metal: .5, rough: .5, btn: 3, low: 3, pad: [1, .52], fp: 1, grill: 'top', gd: .13, thick: 1, hinge: 'drop', kt: .36, hx: .62, pwr: [-.26, .14, .15, .06, 1] },
+  pb6460: { ...HP, well: 'dark', trim: '', deck: '#5b5c5d', lid: '#626365', metal: .55, rough: .46, deckTex: 'brush', lidTex: 'brush', low: 2, pad: [.9, .46], fp: 0, hinge: 'drop', hingec: '#55585b', thick: 1, kt: .36, media: [2.45, .17, 4, .12, .05, .16], pwr: [-.3, .16, .16, .06, 1] },
+  zb15g5: { ...HP, trim: '', gloss: 1, deck: '#8b8e90', lid: '#8f9294', metal: .55, rough: .48, btn: 3, low: 3, pad: [1, .52], fp: 1, grill: 'top', gd: .13, thick: 1, hinge: 'bar', hingec: '#7c7f82', kt: .36, hx: .62, pwr: [-.26, .14, .15, .06, 1] },
   // Precision: 5540 це корпус XPS з вуглеволокна, 7540 товста робоча станція
-  p5540: { ...DL, metal: 0, stick: 0, low: 0, deck: '#62656a', deckTex: 'weave', lid: '#b9bdc2', lidMetal: .82, lidRough: .4, base: '#b4b8bd', baseMetal: .8, ring: '', pad: [1.05, .89], pwr: [.4, .16, .12, .07, 1], hinge: 'bar', kt: .3, r: .09 },
+  p5540: { ...DL, metal: 0, stick: 0, low: 0, deck: '#333538', deckTex: 'weave', lid: '#b9bdc2', lidMetal: .82, lidRough: .4, base: '#b4b8bd', baseMetal: .8, ring: '', pad: [1.05, .89], pwr: [.4, .16, .12, .07, 1], hinge: 'bar', kt: .3, r: .09 },
   p7540: { ...DL, low: 3, deck: '#2c2d30', lid: '#57595d', lidMetal: .55, lidRough: .45, front: 1, thick: 1, kt: .34, hx: .62, pwr: [.24, .15, .12, .07, 1] },
   // MacBook
   mbam1: { ...MAC, deck: '#a3a6aa', lid: '#a9acb0', wedge: .55, grill: 'side', gw: .1, pad: [1.21, .81], badge: ['MacBook Air', .075, 0, '#85898e'], marks: [['disc', 0, .5, .24, '#c9cdd1']] },
   mbam2: { ...MAC, deck: '#373e49', lid: '#353c47', metal: .5, rough: .48, notch: 1, pad: [1.26, .8], padc: '#3d4450', marks: [['disc', 0, .5, .26, '#59626f']] },
   // домашні
   tb15: { deck: '#b4b7bb', lid: '#aeb1b6', metal: .6, rough: .42, keys: 'len', cap: '#3d4045', well: 'tray', pwr: [.34, .13, .13, .13, 1], hinge: 'bar', pad: [1.05, .7], marks: [['bar', .72, .84, .5, .05]], shut: 1 },
-  aspire3: { deck: '#b9bcc1', lid: '#aeb2b7', metal: .35, rough: .5, keys: 'acer', cap: '#232427', well: 'tray', pk: 1, hinge: 'wide', hingec: '#a0a4a9', pad: [1.04, .77], marks: [['bar', 0, .5, .36, .07]] },
-  hp255: { deck: '#55575a', lid: '#4c4e51', metal: .15, rough: .55, keys: 'hp', cap: '#26272a', well: 'tray', pk: 1, hinge: 'bar', pad: [1.1, .66], marks: [['disc', 0, .5, .3]] },
+  aspire3: { deck: '#b9bcc1', lid: '#aeb2b7', metal: .35, rough: .5, keys: 'acer', cap: '#232427', well: 'tray', pk: 1, hinge: 'wide', hingec: '#1a1b1d', base: '#1f2023', pad: [1.04, .77], marks: [['bar', 0, .5, .36, .07]] },
+  hp255: { deck: '#515356', lid: '#484a4d', metal: .15, rough: .6, deckTex: 'grain', keys: 'hp', cap: '#1f2023', well: 'tray', pk: 1, hinge: 'bar', pad: [1.1, .66], marks: [['disc', 0, .5, .3]] },
   x515: { deck: '#b3b6ba', lid: '#8b8f95', metal: .3, rough: .5, keys: 'asus', cap: '#3a3d42', well: 'tray', pk: 1, fp: 'pad', hinge: 'bar', pad: [1.05, .74], marks: [['bar', -.05, .5, .55, .06]] },
-  pav15: { deck: '#c3c6ca', lid: '#bfc3c7', metal: .7, rough: .42, keys: 'hp', cap: '#c9ccd0', ink: '#4a4f55', well: 'tray', pk: 1, fp: 'low', trim: '#e6eaed', hinge: 'bar', pad: [1.15, .74], marks: [['disc', 0, .5, .3, '#eef1f3']] },
+  pav15: { deck: '#c3c6ca', lid: '#bfc3c7', metal: .7, rough: .42, keys: 'hp', cap: '#a9adb1', ink: '#4a4f55', well: 'tray', pk: 1, fp: 'low', trim: '#e6eaed', hinge: 'bar', grill: 'top', gd: .1, dots: 'dot', pad: [1.15, .74], marks: [['disc', 0, .5, .3, '#eef1f3']] },
   // ігрові
-  nitro5: { ...GAME, deck: '#1f2023', lid: '#1b1c1f', keys: 'acer', arr: 'full', ink: '#e8443a', line: '#e8443a', padline: '#b3211f', hinge: 'wide', hingec: '#8c1a1a', pad: [1.06, .77], pwr: [.3, .14, .1, .05, 0], badge: ['NITRO', .075, 0, '#8f959b'], marks: [['bar', 0, .55, .42, .07, '#b3211f'], ['ridge', -.55, .06, -.38, .94, '#26272b'], ['ridge', .55, .06, .38, .94, '#26272b']] },
+  nitro5: { ...GAME, deck: '#1f2023', lid: '#1b1c1f', keys: 'acer', arr: 'full', ink: '#e8443a', line: '#e8443a', padline: '#b3211f', hinge: 'wide', hingec: '#141517', rear: .15, tail: '#8a1b1a', pad: [1.06, .77], pwr: [.3, .14, .1, .05, 0], badge: ['NITRO', .075, 0, '#8f959b'], marks: [['bar', 0, .55, .42, .07, '#a4aab0'], ['ridge', -.55, .06, -.38, .94, '#26272b'], ['ridge', .55, .06, .38, .94, '#26272b']] },
   legion5: { ...GAME, deck: '#2c2e33', lid: '#2a2c31', keys: 'len', arr: 'full', square: 1, rear: .22, pwr: [1.815, .12, .12, .12, 1], pad: [1.05, .69], badge: ['LEGION', .075, 0, '#8f959b'], marks: [['bar', .74, .8, .5, .06]], shut: 1 },
   loq15: { ...GAME, deck: '#46494d', lid: '#4b4e52', keys: 'len', arr: 'full', square: 1, cap: '#2a2c30', rear: .2, pwr: [1.8, .12, .12, .12, 1], pad: [1.2, .75], badge: ['LOQ', .07, 0, '#8f959b'], marks: [['bar', .8, .84, .3, .07]], shut: 1 },
   tuf15: { ...GAME, deck: '#242528', lid: '#4a4c50', lidMetal: .6, lidRough: .42, lidTex: 'brush', keys: 'asus', arr: 'half', wasd: '#c9d0d6', low: 2, rear: .15, pwr: [.3, .14, .13, .07, 1], pad: [1.04, .58], marks: [['bar', 0, .5, .34, .2, '#2a2b2e']], chin: 4 },

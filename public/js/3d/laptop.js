@@ -212,7 +212,7 @@ export function plan(spec, px) {
 const dark = () => std('#0c0d0e', .75), rub = () => std('#0b0c0d', .9), chrome = () => std('#c9ced3', .22, .95);
 const oval = (w, h, m, x, y, z, t = .004, r = Math.min(w, h) / 2.05) => mesh(slab(w, h, t, r, .001, 6), m, x, y, z, false);
 // напис на корпусі: лише назва лінійки чи моделі нейтральним шрифтом, без логотипів
-const word = (t, h, color) => once(['word', t, h, color].join(), () => { const px = 96, k = t.length * .62 + .4, tx = canvasTex(Math.ceil(px * k), px, (c, w, q) => { c.clearRect(0, 0, w, q); c.fillStyle = color; c.font = `600 ${px * .72}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, w / 2, q * .54, w * .96); }); return { g: new T.PlaneGeometry(h * k, h), m: new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: .5, depthWrite: false }), w: h * k }; });
+const word = (t, h, color) => once(['word', t, h, color].join(), () => { const px = 96, k = t.length * .62 + .4, tx = canvasTex(Math.ceil(px * k), px, (c, w, q) => { c.clearRect(0, 0, w, q); c.fillStyle = color; c.font = `600 ${px * .72}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, w / 2, q * .54, w * .96); if (t === 'ThinkPad') { const L = w / 2 - c.measureText(t).width / 2 + c.measureText('Th').width + c.measureText('i').width / 2; c.fillStyle = '#d3202c'; c.beginPath(); c.arc(L, q * .27, q * .085, 0, 7); c.fill(); } }); return { g: new T.PlaneGeometry(h * k, h), m: new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: .5, depthWrite: false }), w: h * k }; });
 
 // Усе, що видно на верхній панелі: клавіатура окремо, решта - тачпад, кнопки, сканер, динаміки, живлення.
 // y0: рівень панелі. Повертає { keys: [...], deck: [...] }
@@ -232,7 +232,7 @@ export function dress(p, y0) {
   if (tb) btn(tb, pz - .063, .1, true); if (bb) btn(bb, pz + pd + .052, .085, false);
   A(mesh(slab(pw + .014, pd + .014, .003, (st.pr ?? .035) + .006, .001, 5), std(st.padline || (p.light ? hexOf(st.deck, .45) : '#0b0c0d'), .5, st.padline ? 0 : .2), px, y0 - .0015, pz + pd / 2, false)); A(mesh(slab(pw, pd, .006, st.pr ?? .035, .0015, 5), padM, px, y0 - .0025, pz + pd / 2, false));
   const line = (w, d, x, z, c) => A(mesh(slab(w, d, .001, Math.min(w, d) / 2.1, .0002, 1), c, x, y0 + .0033, z, false));
-  if (st.btn === 0) { line(.3, .009, px - pw / 2 + .2, pz + .105, std('#b3202f', .6)); line(.3, .009, px + pw / 2 - .2, pz + .105, std('#b3202f', .6)); line(.006, .07, px, pz + pd - .05, dark()); } // тачпад із п'ятьма зонами
+  if (st.btn === 0 && st.keys === 'tp') { line(.3, .009, px - pw / 2 + .2, pz + .105, std('#b3202f', .6)); line(.3, .009, px + pw / 2 - .2, pz + .105, std('#b3202f', .6)); line(.006, .07, px, pz + pd - .05, dark()); } // тачпад із п'ятьма зонами
   else if (!bb && st.split !== 0 && p.st.keys !== 'mac') line(.005, .06, px, pz + pd - .04, std(hexOf(st.deck, .5), .6));
   // сканер пальця: квадрат, стара смужка, куток тачпада або кнопка живлення
   const fx = px + pw / 2 + .33, fz = pz + pd * .42;
@@ -247,6 +247,7 @@ export function dress(p, y0) {
   if (st.ledf) for (let i = 0; i < st.ledf; i++) A(oval(.035, .008, std('#dfe9f2', .4), -W / 2 + .3 + i * .1, y0 + .0002, D / 2 - .05, .001));
   if (st.rail) A(mesh(slab(W - .24, st.rail[0], .006, .03, .002, 4), std(st.rail[1], st.rail[2] ?? .35, .3), 0, y0 - .002, kz - kd / 2 - st.rail[0] / 2 - .05, false)); // глянцева або кольорова планка над клавіатурою
   if (st.word) { const q = word(...st.word.slice(0, 3)), o = new T.Mesh(q.g, q.m); o.rotation.x = -PI / 2; o.position.set(W / 2 - .12 - q.w / 2, y0 + .002, st.word[3] ? D / 2 - .1 : kz - kd / 2 - .1); A(o); }
+  if (st.tag) { const [t, x, z, h, a, c] = st.tag, q = word(t, h, c), o = new T.Mesh(q.g, q.m); o.rotation.set(-PI / 2, 0, a); o.position.set(W / 2 - x, y0 + .0022, D / 2 - z); A(o); } // напис лінійки на панелі
   return { keys, deck, main: k };
 }
 
@@ -303,6 +304,7 @@ export function hull(p, add) {
   if (st.bump) { const m = std(st.bumpc || '#15161a', .92); add(mesh(slab(W + .035, D + .035, Math.min(.05, hb * .4), st.r + .016, .014, 7), m, 0, hb * .3, 0, false)); } // гумовий бортик шкільних моделей
   const foot = slab(.32, .06, .02, .028, .006, 4); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => add(mesh(foot, R, a * (W / 2 - .34), -.012, b * (D / 2 - .18), false)));
   if (rear) for (const s of [-1, 1]) for (let k = 0; k < 11; k++) add(mesh(once('fin', () => new T.BoxGeometry(.034, .09, .02)), R, s * (W / 2 - .22 - k * .06), hb - .068, -D / 2 - .002, false));
+  if (st.tail) add(mesh(slab(W * .52, .02, Math.min(.07, hb * .4), .008, .004, 3), std(st.tail, .5), 0, hb * .22, -D / 2 - .003, false)); // кольорова вставка ззаду
   if (st.vent) for (const s of st.vent === 2 ? [-1, 1] : [0]) for (let k = 0; k < 16; k++) add(mesh(once('fin2', () => new T.BoxGeometry(.03, .05, .02)), R, s * W * .27 + (k - 7.5) * .05, hb - .05, -D / 2 - .001, false));
   if (st.front) for (const s of [-1, 1]) for (let k = 0; k < 12; k++) add(mesh(once('fin3', () => new T.BoxGeometry(.018, .03, .008)), R, s * W * .3 + (k - 5.5) * .034, hb * .5, D / 2 - .001, false)); // динаміки на передньому торці
   if (st.notch2 !== 0) add(mesh(slab(st.scoop || .5, .012, .012, .005, .002, 2), dark(), 0, hb - .012, D / 2 - .004, false)); // виїмка під палець
@@ -313,19 +315,20 @@ export function cover(p, shell, face) {
   const { spec, st, W, D, rear, dl, lidT, sw, sh, bt, bl, lidM, bezM } = p, add = shell;
   add(mesh(slab(W, dl, lidT, st.r, Math.min(st.lidEdge ?? .014, lidT / 2.2), 7), lidM, 0, 0, dl / 2));
   if (st.trim) add(mesh(slab(W + .008, dl + .008, .009, st.r + .004, .003, 7), std(st.trim, .16, .95), 0, .004, dl / 2, false));
-  // знаки на кришці, у частках ширини й глибини від петлі: ['disc', x, z, d], ['bar', x, z, w, d, колір], ['dot', x, z, колір], ['ridge', x0, z0, x1, z1]
+  // знаки на кришці, у частках ширини й глибини від петлі: ['disc', x, z, d], ['bar', x, z, w, d, колір], ['dot', x, z, колір], ['ridge', x0, z0, x1, z1], ['text', x, z, слово, висота, колір]
   const y = lidT - .0008; for (const [t, x, z, a, b, c] of st.marks || []) {
     const X = x * W / 2, Z = z * dl;
     if (t === 'disc') { add(oval(a, a, std(b || '#b4b9be', .34, .55), X, y, Z, .003)); add(oval(a - .03, a - .03, lidM, X, y + .0012, Z, .003)); }
     if (t === 'bar') add(oval(a, b, std(c || '#8f959b', .3, .8), X, y, Z, .003, Math.min(a, b) / 2.2));
     if (t === 'dot') add(oval(.022, .022, std(a, .4), X, y, Z, .003));
+    if (t === 'text') { const q = word(a, b, c), o = new T.Mesh(q.g, q.m); o.rotation.set(-PI / 2, 0, PI + (st.marka ?? 0)); o.position.set(X, y + .003, Z); add(o); } // читається ззаду, коли екран відкрито
     if (t === 'ridge') { const X1 = a * W / 2, Z1 = b * dl, L = Math.hypot(X1 - X, Z1 - Z), o = mesh(slab(L, .02, .012, .008, .005, 3), std(c || st.lid, .4, .1), (X + X1) / 2, y - .003, (Z + Z1) / 2, false); o.rotation.y = -Math.atan2(Z1 - Z, X1 - X); add(o); }
   }
   // петлі
-  const steel = std('#a4aab0', .35, .85), blk = std('#1a1b1d', .5, .3), kind = st.hinge || 'drop', [hr, hl] = { drop: [.04, .4], steel: [.055, .36], bar: [.036, W * .74], flip: [.06, .5], wide: [.045, W * .86], in: [.05, .5] }[kind];
-  const hz = once(['hinge', hr, hl].join(), () => { const c = new T.CylinderGeometry(hr, hr, hl, 18); c.rotateZ(PI / 2); return c; }), hm = kind === 'steel' || kind === 'flip' ? steel : st.hingec ? std(st.hingec, .4, .4) : blk;
+  const steel = std('#a4aab0', .35, .85), blk = std('#1a1b1d', .5, .3), kind = st.hinge || 'drop', hx = st.hx || (kind === 'post' ? .4 : .52), [hr, hl] = { drop: [.04, .4], steel: [.055, .36], bar: [.036, W * .74], flip: [.06, .5], wide: [.045, W * .86], in: [.05, .5], post: [.034, .17] }[kind];
+  const hz = once(['hinge', hr, hl].join(), () => { const c = new T.CylinderGeometry(hr, hr, hl, 18); c.rotateZ(PI / 2); return c; }), hm = 'steel flip post'.includes(kind) ? steel : st.hingec ? std(st.hingec, .4, .4) : blk;
   if (kind === 'bar' || kind === 'wide') add(mesh(hz, hm, 0, -.008, .012, false));
-  else for (const s of [-1, 1]) { add(mesh(hz, hm, s * (W / 2 - (st.hx || .52)), -.005, .014, false)); if (kind === 'drop' || kind === 'steel') add(mesh(slab(hl * .92, .1, .012, .02, .004, 3), hm, s * (W / 2 - (st.hx || .52)), -.012, .055, false)); }
+  else for (const s of [-1, 1]) { add(mesh(hz, hm, s * (W / 2 - hx), -.005, .014, false)); if ('drop steel post'.includes(kind)) add(mesh(slab(hl * .92, .1, .012, .02, .004, 3), hm, s * (W / 2 - hx), -.012, .055, false)); }
   /* рамка */
   const flat = (w, h, m, x, y2, z, rr) => { const o = new T.Mesh(once(['pl', w, h, rr].join(), () => { const q = new T.ShapeGeometry(rrect(w, h, rr), 5); uvBox(q, w, h); q.rotateX(PI / 2); return q; }), m); o.position.set(x, y2, z); return o; };
   face(p.rim ? p.rim(flat) : flat(W - .02, dl - .02, bezM, 0, -.0012, dl / 2, st.r * .85));
