@@ -4,19 +4,24 @@ import { field, EXAMPLES } from '../find.js';
 import { search, rank } from '../search.js';
 import { latest } from './forum.js';
 import { STOCK } from '../data/stock.js';
+import { sound as snd, subs } from '../audio/engine.js';
+import { setSfx } from '../audio/sfx.js';
 
 export default function home(page) {
   return h('div', null, hero(page), kinds(), STOCK.length > 0 && selling(page), budget(page), teardown(page), news(), latest(page));
 }
 
 /* ---------- перший екран ---------- */
-export function soundKey(S) { const b = key('Звук', { icon: S.voice.on ? 'sound' : 'mute', hide: true, small: true, kind: 'dark', pressed: S.voice.on, label: 'Звук зозулі', onclick: () => { S.voice.on = !S.voice.on; b.setAttribute('aria-pressed', S.voice.on); b.firstChild.replaceChildren(icon(S.voice.on ? 'sound' : 'mute')); } }); return b; }
+export function soundKey(page) {
+  const b = key('Звуки', { icon: 'sound', hide: true, small: true, kind: 'dark', pressed: snd.sfx, label: 'Звукові ефекти', onclick: () => setSfx(!snd.sfx) });
+  const f = () => { b.setAttribute('aria-pressed', String(snd.sfx)); b.firstChild.replaceChildren(icon(snd.sfx ? 'sound' : 'mute')); }; f(); subs.add(f); page.end(() => subs.delete(f)); return b;
+}
 
 function hero(page) {
-  let cur = byId('l5420'), S = null, sc = null, timer = 0;
+  let cur = byId('l5420'), sc = null, timer = 0;
   const stage = h('div', { class: 'stage', 'aria-hidden': 'true' }), found = h('p', { class: 'found', 'aria-live': 'polite' }), cry = h('div', { class: 'cry', hidden: true }), ctl = h('div', { class: 'perch-ctl' });
-  const sound = h('span'), call = key('Кувати', { icon: 'bird', small: true, onclick: () => sing() });
-  ctl.append(call, sound);
+  const call = key('Кувати', { icon: 'bird', small: true, onclick: () => sing() });
+  ctl.append(call, soundKey(page));
   const say = (m, n, tail) => found.replaceChildren(h('b', null, n), ' ', tail || '', link('model-' + m.id, m.name), `, ${price(m)}. `, h('span', { class: 'nowrap' }, `Ще близько ${m.life} ${yearsG(m.life)}.`));
   function run(q) {
     mem.q = q; const { c, hits, near } = search(q);
@@ -32,7 +37,7 @@ function hero(page) {
     clearTimeout(timer); sc.stop(); const at = () => { const [x, y] = sc.birdAt(); cry.style.transform = `translate(${x}px,${y}px)`; };
     sc.call(cur.life, i => { at(); cry.hidden = false; cry.replaceChildren(h('b', null, String(i))); cry.classList.remove('pop'); void cry.offsetWidth; cry.classList.add('pop'); }, () => { cry.replaceChildren(h('b', null, String(cur.life)), h('span', null, years(cur.life))); timer = setTimeout(() => { cry.hidden = true; }, 5200); });
   }
-  lazy3d(page, stage, m => { S = m; sound.replaceWith(soundKey(m)); sc = m.perch(stage, { center: () => innerWidth < 940, onpick: k => (k === 'bird' ? sing() : go('model-' + cur.id)) }); sc.set(scene(cur)); stage.classList.add('live'); return sc; });
+  lazy3d(page, stage, m => { sc = m.perch(stage, { center: () => innerWidth < 940, onpick: k => (k === 'bird' ? sing() : go('model-' + cur.id)) }); sc.set(scene(cur)); stage.classList.add('live'); return sc; });
   page.end(() => clearTimeout(timer));
   const f = field({ id: 'q-home', value: mem.q, placeholder: 'до 10 тисяч для навчання', oninput: run, onsubmit: q => { mem.q = q; mem.filters = {}; go('catalog'); } });
   run(mem.q);
@@ -45,7 +50,7 @@ function hero(page) {
 }
 
 /* ---------- чотири категорії ---------- */
-const kinds = () => h('section', { class: 'band' }, h('div', { class: 'in' }, h('h2', null, 'Для чого потрібен ноутбук?'), h('div', { class: 'kinds' }, Object.entries(KINDS).map(([k, c]) => { const L = MODELS.filter(m => m.kind === k); return h('a', { class: 'kind', href: href('catalog-' + k) }, h('b', null, c.t), h('span', null, c.d), h('span', { class: 'kn' }, `${L.length} ${plural(L.length, 'модель', 'моделі', 'моделей')} від ${money(Math.min(...L.map(m => m.p[0])))} ₴`)); }))));
+const kinds = () => h('section', { class: 'band' }, h('div', { class: 'in' }, h('h2', null, 'Для чого потрібен ноутбук?'), h('div', { class: 'kinds' }, Object.entries(KINDS).map(([k, c]) => { const L = MODELS.filter(m => m.kind === k); return h('a', { class: 'kind', href: href('catalog-' + k) }, h('b', null, c.t), h('span', null, c.d), h('span', { class: 'kn' }, `${L.length} ${plural(L.length, 'модель', 'моделі', 'моделей')} від ${money(Math.min(...L.map(m => m.p[0])))}\u00a0₴`)); }))));
 
 /* ---------- ваші ноутбуки у продажу (data/stock.js) ---------- */
 export const forSale = m => STOCK.filter(s => s.m === m.id);

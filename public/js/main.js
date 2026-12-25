@@ -1,6 +1,8 @@
 // Маршрути сайту: адреса -> сторінка. Сторінки лежать у js/pages, тексти в js/data.
 import { h, key, mem, href, onGo, PATHS, compare, byId, scope, store, toast } from './ui.js';
 import { openSearch } from './find.js';
+import { play } from './audio/sfx.js';
+import { mountPlayer } from './player.js';
 import home from './pages/home.js';
 import catalog from './pages/catalog.js';
 import model from './pages/model.js';
@@ -21,9 +23,9 @@ const lost = () => h('section', { class: 'band' }, h('div', { class: 'in narrow'
 
 function show(back) {
   const r = route(), [n, arg] = split(r); if (r === at) { if (!back) scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  if (at !== null) spots.set(at, scrollY); at = r;
+  const first = at === null; if (!first) spots.set(at, scrollY); at = r;
   if (n === name && cur?.update?.(arg, back)) { paint(n); return; }
-  cur?.close(); const page = scope(); page.arg = arg; page.title = ''; cur = page; name = n;
+  if (!first) play('page'); cur?.close(); const page = scope(); page.arg = arg; page.title = ''; cur = page; name = n;
   let node; try { node = PAGES[n] ? PAGES[n](page) : null; } catch (e) { console.error(e); node = null; }
   if (!node) { node = lost(); page.title = 'Немає такої сторінки'; }
   const box = h('div', { class: 'leaf p-' + (PAGES[n] ? n : 'lost') + (main.firstChild && !matchMedia('(prefers-reduced-motion: reduce)').matches ? ' turn' : '') }, node); main.replaceChildren(box);
@@ -52,10 +54,11 @@ compare.subs.add(() => { used = name; dock(); });
 
 /* ---------- шапка ---------- */
 if (PATHS) document.querySelectorAll('a[href^="#"]').forEach(a => { a.setAttribute('href', '/' + a.getAttribute('href').slice(1)); });
+mountPlayer(document.querySelector('[data-player]'));
 document.querySelector('[data-skip]').addEventListener('click', () => main.querySelector('h1')?.focus());
 document.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => openSearch()));
 addEventListener('keydown', e => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) { e.preventDefault(); openSearch(); } });
-addEventListener('unhandledrejection', e => { if (e.reason?.human) toast(e.reason.message); });
+addEventListener('unhandledrejection', e => { if (e.reason?.human) toast(e.reason.message, 'no'); });
 
 /* ---------- старт: повертаємо те, що людина встигла ввести до оновлення сторінки ---------- */
 let begun = false;

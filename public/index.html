@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#206eae">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/fixel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/zozulka-pixel.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/pixel.css">
 </head>
 <body>
 <button class="skip" type="button" data-skip>До вмісту</button>
@@ -17,7 +19,7 @@
 <header class="bar">
   <div class="in">
     <a class="logo" href="#" aria-label="Зозулька, на головну">
-      <svg viewBox="0 0 46 34" width="46" height="34" aria-hidden="true"><path fill="#fff" d="M1.500 24.500 12 19.500c4.500-2.300 7.500-10 14.500-11 .6-3.600 3.400-6 6.900-6 3.300 0 5.900 2 6.600 5l4.700 1.700-4.700 1.200c-.3 8.600-5.900 14.100-14.400 14.100-4 0-7-.9-9.600-2.300L3 27.400z"/><path fill="none" stroke="#206eae" stroke-width="1.800" stroke-linecap="round" d="M21.500 15.500c1.800 1.600 4 2.200 6.500 1.800M20 19.600c2.200 1.300 4.800 1.700 7.600 1.200"/><circle cx="34.200" cy="8.200" r="1.900" fill="#14181c"/><path stroke="#ffc933" stroke-width="2.200" stroke-linecap="round" d="M24 25v4M29 24.600V29"/><path stroke="#14181c" stroke-width="3.400" stroke-linecap="round" d="M8 31h34"/></svg>
+      <svg class="px" viewBox="0 0 21 12" width="63" height="36" aria-hidden="true"><path fill="#ffffff" d="M14 0h4v1h-4zM13 1h6v1h-6zM13 2h3v1h-3zM18 2h1v1h-1zM12 3h7v1h-7zM10 4h6v1h-6zM7 5h7v1h-7zM9 6h3v1h-3zM9 7h2v1h-2zM7 8h3v1h-3z"/><path fill="#cfe2f1" d="M4 6h5v1h-5zM1 7h8v1h-8zM1 8h5v1h-5zM2 9h1v1h-1z"/><path fill="#ffffff" d="M16 4h2v1h-2zM14 5h4v1h-4zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM11 7h6v1h-6zM0 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h2v1h-2zM0 9h2v1h-2zM9 9h6v1h-6z"/><path fill="#14181c" d="M17 2h1v1h-1zM19 2h2v1h-2zM13 6h1v1h-1zM15 6h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1z"/><path fill="#ffc933" d="M16 2h1v1h-1zM19 3h2v1h-2zM11 10h1v1h-1zM13 10h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1z"/></svg>
       <span>Зозулька</span>
     </a>
     <nav class="nav" aria-label="Розділи">
@@ -27,7 +29,8 @@
       <a href="#cuckoo" data-nav="cuckoo">Спитай зозульку</a>
       <a href="#forum" data-nav="forum">Форум</a>
     </nav>
-    <button class="key small" type="button" data-search><span class="cap"><svg class="ico" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3Zm4.400 10.400L18 18"/></svg><span>Пошук</span></span></button>
+    <button class="key small" type="button" data-search><span class="cap"><svg class="ico" viewBox="0 0 10 10" width="20" height="20" aria-hidden="true"><path d="M1 0h4v1h-4zM0 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM5 4h1v1h-1zM1 5h4v1h-4zM5 6h2v1h-2zM6 7h2v1h-2zM7 8h2v1h-2zM8 9h1v1h-1z"/></svg><span>Пошук</span></span></button>
+    <span data-player></span>
   </div>
 </header>
 
@@ -68,11 +71,11 @@
 <div id="dock" class="dock" hidden></div>
 
 <nav class="deck" aria-label="Розділи">
-  <a href="#catalog" data-nav="catalog"><span><svg class="ico" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M3 5.500h6v4H3zM11 5.500h6v4h-6zM3 12h6v4H3zM11 12h6v4h-6z"/></svg>Каталог</span></a>
-  <a href="#parts" data-nav="parts"><span><svg class="ico" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M3 6l7-3 7 3-7 3-7-3Zm0 4l7 3 7-3M3 14l7 3 7-3"/></svg>Розбір</span></a>
-  <a href="#guide" data-nav="guide"><span><svg class="ico" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M3 4h5a2 2 0 0 1 2 2 2 2 0 0 1 2-2h5v11h-5a2 2 0 0 0-2 1.500A2 2 0 0 0 8 15H3zM10 6v10"/></svg>Довідник</span></a>
-  <a href="#cuckoo" data-nav="cuckoo"><span><svg class="ico" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M1.500 13.500c4 .4 5-2 6.700-4.800C9.800 6 11.300 4.500 13.600 4.500a2.700 2.700 0 0 1 2.700 2.400l2.200.8-2.200.7c-.1 4-2.700 6.100-6.300 6.100H6M9 14.500V17M12 14.200V17"/></svg>Зозулька</span></a>
-  <a href="#forum" data-nav="forum"><span><svg class="ico" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M3 4h11v8H8l-3 3v-3H3zM16 8h1.500v7H16v2.500L13.500 15H10"/></svg>Форум</span></a>
+  <a href="#catalog" data-nav="catalog"><span><svg class="ico" viewBox="0 0 10 10" width="20" height="20" aria-hidden="true"><path d="M0 0h4v1h-4zM6 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM0 3h4v1h-4zM6 3h4v1h-4zM0 6h4v1h-4zM6 6h4v1h-4zM0 7h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM0 9h4v1h-4zM6 9h4v1h-4z"/></svg>Каталог</span></a>
+  <a href="#parts" data-nav="parts"><span><svg class="ico" viewBox="0 0 10 10" width="20" height="20" aria-hidden="true"><path d="M3 0h4v1h-4zM1 1h8v1h-8zM3 2h4v1h-4zM0 4h2v1h-2zM8 4h2v1h-2zM2 5h6v1h-6zM0 7h2v1h-2zM8 7h2v1h-2zM2 8h6v1h-6zM4 9h2v1h-2z"/></svg>Розбір</span></a>
+  <a href="#guide" data-nav="guide"><span><svg class="ico" viewBox="0 0 10 10" width="20" height="20" aria-hidden="true"><path d="M0 0h4v1h-4zM6 0h4v1h-4zM0 1h1v1h-1zM4 1h2v1h-2zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h2v1h-2zM7 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM4 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h2v1h-2zM7 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM4 5h2v1h-2zM9 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM9 6h1v1h-1zM0 7h10v1h-10zM4 8h2v1h-2z"/></svg>Довідник</span></a>
+  <a href="#cuckoo" data-nav="cuckoo"><span><svg class="ico" viewBox="0 0 10 10" width="20" height="20" aria-hidden="true"><path d="M5 0h3v1h-3zM4 1h2v1h-2zM7 1h2v1h-2zM4 2h6v1h-6zM3 3h5v1h-5zM0 4h8v1h-8zM1 5h7v1h-7zM2 6h5v1h-5zM3 7h1v1h-1zM5 7h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM1 9h7v1h-7z"/></svg>Зозулька</span></a>
+  <a href="#forum" data-nav="forum"><span><svg class="ico" viewBox="0 0 10 10" width="20" height="20" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h4v1h-4zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM0 6h8v1h-8zM1 7h2v1h-2zM1 8h1v1h-1z"/></svg>Форум</span></a>
 </nav>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

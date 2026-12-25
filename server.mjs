@@ -10,7 +10,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { handle } from './worker/site.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), 'public'), PORT = +process.env.PORT || 8080, FILE = process.env.DB_FILE || join(ROOT, '..', 'data', 'forum.db');
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json' };
 
 // база з таким самим виглядом, як D1 у Cloudflare
 function d1(file) {

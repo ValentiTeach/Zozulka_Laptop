@@ -1,9 +1,11 @@
 // Готові 3D-сцени сайту: головна, картка, перегляд моделі, розбір на деталі, порівняння.
 import { T, View, calm, ease, out, lerp, clamp, near, kick, has3d } from './stage.js';
 import { makeLaptop, blob, slab, mesh, std, once, canvasTex, FONT } from './laptop.js';
-import { makeBird, cuckoo, voice, wake } from './bird.js';
+import { makeBird } from './bird.js';
+import { cuckoo } from '../audio/sfx.js';
+import { wake } from '../audio/engine.js';
 import { makeParts, stick, ssdBox, coin, frame, steel, merge, label } from './parts.js';
-export { has3d, cuckoo, voice };
+export { has3d };
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const floor = (k = .3, y = 0) => { const f = new T.Mesh(once('floor', () => new T.PlaneGeometry(40, 40)), new T.ShadowMaterial({ opacity: k, color: 0x02101f })); f.rotation.x = -Math.PI / 2; f.position.y = y; f.receiveShadow = true; return f; };
@@ -95,7 +97,7 @@ export function card(box, m, o = {}) {
   let p = calm.matches ? 1 : 0, goal = p, rot = 0, rotT = 0, lap = null; const hot = o.hot || box;
   const state = { moved: true };
   const view = new View(box, {
-    fov: 22, maxDpr: 2, env: .95, onfit(v, w, h) { const r = w / h; const q = Math.max(1, 1.13 / r); v.cam.position.set(0, 4.5 * (q > 1 ? .5 + q * .5 : 1), 11.2 * q); v.cam.lookAt(0, .86, 0); },
+    fov: 22, maxDpr: 2, pix: 2, env: .95, onfit(v, w, h) { const r = w / h; const q = Math.max(1, 1.13 / r); v.cam.position.set(0, 4.5 * (q > 1 ? .5 + q * .5 : 1), 11.2 * q); v.cam.lookAt(0, .86, 0); },
     frame(v, dt) {
       if (state.moved && !calm.matches) { state.moved = false; const b = box.getBoundingClientRect(), H = innerHeight; goal = clamp((H * 1.0 - b.top) / (H * .34)); }
       const a = near(p, goal, 7, dt), r = near(rot, rotT, 8, dt), go = Math.abs(a - p) > .0008 || Math.abs(r - rot) > .0008; p = a; rot = r;

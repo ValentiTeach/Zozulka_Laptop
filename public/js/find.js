@@ -4,6 +4,7 @@ import { parse, drop, search, searchText, norm } from './search.js';
 import { GUIDE, PARTS, CHECKS, COSTS } from './data/guide.js';
 import { CATS } from './data/topics.js';
 import { forum } from './store.js';
+import { play } from './audio/sfx.js';
 
 export const EXAMPLES = ['до 10 тисяч для навчання', 'Roblox Studio, 16 ГБ', 'робоча станція', 'T480', 'хромбук'];
 
@@ -41,6 +42,7 @@ export function openSearch(q = '') {
     dlg = h('dialog', { class: 'sheet', 'aria-label': 'Пошук по сайту' }, h('div', { class: 'sheet-in' }, h('div', { class: 'sheet-top' }, f.el, key('Закрити', { icon: 'close', hide: true, onclick: () => dlg.close() })), out));
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('a')) dlg.close(); });
     dlg.addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const l = [f.input, ...out.querySelectorAll('a')], i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length]?.focus(); });
+    dlg.addEventListener('close', () => play('close'));
     document.body.append(dlg);
     const row = (r, title, sub, tag) => h('a', { class: 'hit', href: href(r) }, h('b', null, title), h('span', { class: 'hit-sub' }, sub), tag && h('span', { class: 'hit-tag' }, tag));
     const draw = v => {
@@ -53,6 +55,6 @@ export function openSearch(q = '') {
     };
     dlg.f = f; dlg.draw = draw;
   }
-  if (!dlg.open) dlg.showModal(); if (q) dlg.f.set(q); else dlg.draw(dlg.f.value); dlg.f.input.focus(); dlg.f.input.select();
+  if (!dlg.open) { dlg.showModal(); play('open'); } if (q) dlg.f.set(q); else dlg.draw(dlg.f.value); dlg.f.input.focus(); dlg.f.input.select();
 }
 export { CATS };

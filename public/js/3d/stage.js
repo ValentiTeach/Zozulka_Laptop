@@ -8,13 +8,14 @@ export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 let R = null, buf = null, failed = false, env = null;
 const views = new Set();
+export const PIX = 2; // розмір пікселя 3D-сцен; 1 повертає гладку картинку
 let raf = 0, last = 0, slow = 0, quality = 1;
 
 export function gl() {
   if (R || failed) return R;
   try {
     buf = document.createElement('canvas');
-    R = new T.WebGLRenderer({ canvas: buf, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    R = new T.WebGLRenderer({ canvas: buf, antialias: false, alpha: true, powerPreference: 'high-performance' });
     R.setPixelRatio(1);
     R.setSize(64, 64, false);
     R.setClearColor(0x000000, 0);
@@ -88,6 +89,8 @@ export class View {
     this.dpr = d; this.cw = w; this.ch = h;
     const pw = Math.round(w * d), ph = Math.round(h * d);
     if (pw !== this.w || ph !== this.h) { this.w = this.cv.width = pw; this.h = this.cv.height = ph; }
+    // 3D малюється дрібним кадром і збільшується без згладжування: один піксель сцени = pix пікселів екрана
+    const k = this.o.pix ?? PIX; this.rw = Math.max(1, Math.ceil(w / k)); this.rh = Math.max(1, Math.ceil(h / k)); this.k = k * d;
     this.cam.aspect = w / h; this.o.onfit?.(this, w, h); this.cam.updateProjectionMatrix();
     this.dirty = true; kick();
   }
@@ -100,13 +103,14 @@ export class View {
   }
   draw() {
     const r = gl(); if (!r || !this.w) return;
-    const s = r.getSize(new T.Vector2());
-    if (s.x < this.w || s.y < this.h) r.setSize(Math.max(s.x, this.w), Math.max(s.y, this.h), false);
+    const s = r.getSize(new T.Vector2()), { rw, rh, k } = this;
+    if (s.x < rw || s.y < rh) r.setSize(Math.max(s.x, rw), Math.max(s.y, rh), false);
     const H = buf.height;
-    r.setViewport(0, 0, this.w, this.h); r.setScissor(0, 0, this.w, this.h);
+    r.setViewport(0, 0, rw, rh); r.setScissor(0, 0, rw, rh);
     r.clear(); r.render(this.scene, this.cam);
     this.cx.clearRect(0, 0, this.w, this.h);
-    this.cx.drawImage(buf, 0, H - this.h, this.w, this.h, 0, 0, this.w, this.h);
+    this.cx.imageSmoothingEnabled = false;
+    this.cx.drawImage(buf, 0, H - rh, rw, rh, 0, 0, rw * k, rh * k);
     this.o.after?.(this, this.cx);
   }
   // координата точки сцени у пікселях блоку

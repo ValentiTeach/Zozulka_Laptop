@@ -1,6 +1,8 @@
 // Спільні цеглинки сторінок: елементи, 3D-клавіші, картки ноутбуків, порівняння, підказки.
 import { MODELS, SRC, TASKS, KINDS } from './data/models.js';
 import { risk } from './data/risks.js';
+import { iconPath } from './pixel.js';
+import { play } from './audio/sfx.js';
 import { life, lifeParts, years, yearsG, num, speed } from './life.js';
 export { MODELS, SRC, TASKS, KINDS, risk, life, lifeParts, years, yearsG, num, speed };
 
@@ -24,16 +26,9 @@ export function h(tag, props, ...kids) {
   }
   el.append(...kids.flat(9).filter(x => x != null && x !== false && x !== '')); return el;
 }
-const ICONS = {
-  alert: 'M10 3 18 16.5H2L10 3Zm0 5v4M10 14.2v.1',
-  search: 'M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3Zm4.4 10.4L18 18', close: 'M5 5l10 10M15 5L5 15', plus: 'M10 4v12M4 10h12', check: 'M4 10.5l4 4 8-9', scale: 'M10 3v14M4 6h12M4 6l-2.2 6h4.4L4 6Zm12 0-2.2 6h4.4L16 6ZM6.5 17h7',
-  lid: 'M4 14.5h12M5.5 14.5V6h9v8.5M2.5 17h15', size: 'M3 14h14M3 11.5v5M17 11.5v5M6 5h8v5H6z', sheet: 'M5 3h7l3 3v11H5zM12 3v3h3', turn: 'M16 10a6 6 0 1 1-1.8-4.3M16 3v3.5h-3.5', copy: 'M7 7h9v10H7zM4 13V3h9', sound: 'M3 8v4h3l4 3V5L6 8H3Zm10-1a4 4 0 0 1 0 6M15.3 4.7a7.5 7.5 0 0 1 0 10.6', mute: 'M3 8v4h3l4 3V5L6 8H3Zm10 0 4 4m0-4-4 4',
-  up: 'M7 9l3-6c1.6 0 2 1 1.7 2.4L11 8h5l-1.3 8H7zM7 9H4v7h3', catalog: 'M3 5.5h6v4H3zM11 5.5h6v4h-6zM3 12h6v4H3zM11 12h6v4h-6z', parts: 'M3 6l7-3 7 3-7 3-7-3Zm0 4l7 3 7-3M3 14l7 3 7-3', guide: 'M4 4h5a2 2 0 0 1 1 1.5A2 2 0 0 1 11 4h5v11h-5a1.6 1.6 0 0 0-1 1 1.6 1.6 0 0 0-1-1H4z',
-  bird: 'M2.5 12.5c3 .5 4-1 5.5-3.5C9.5 6.500 11 5 13.300 5A2.700 2.700 0 0 1 16 7.500l2.200.8-2.200.7c0 3.500-2.500 5.500-6 5.500H6.500zM9 14.500V17M11.500 14.300V17', forum: 'M3 4h11v8H8l-3 3v-3H3zM16 8h1.500v7H16v2.500L13.500 15H10', dots: 'M4 10h.01M10 10h.01M16 10h.01', trash: 'M4 6h12M8 6V4h4v2M6 6l.7 11h6.600L14 6', pin: 'M7 3h6l-1 5 2.500 3h-9L8 8zM10 11v6', link: 'M8 12l4-4M7 9l-2 2a2.800 2.800 0 0 0 4 4l2-2M13 11l2-2a2.800 2.800 0 0 0-4-4L9 7',
-};
 export function icon(name, size = 20) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ico'); p.setAttribute('d', ICONS[name] || ''); s.append(p); return s;
+  size = Math.max(10, Math.round(size / 10) * 10); s.setAttribute('viewBox', '0 0 10 10'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ico'); p.setAttribute('d', iconPath(name)); s.append(p); return s;
 }
 
 /* ---------- адреси сторінок. На хостингу справжні шляхи (/catalog), у звичайному файлі після # ---------- */
@@ -77,7 +72,7 @@ export const MAX = 3;
 export const compare = {
   ids: store.get('compare', []).filter(byId).slice(0, MAX), subs: new Set(),
   has(id) { return this.ids.includes(id); },
-  toggle(id) { if (this.has(id)) this.ids = this.ids.filter(x => x !== id); else if (this.ids.length >= MAX) { toast(`Порівняти можна до ${MAX} ноутбуків. Приберіть один унизу екрана.`); return false; } else this.ids = [...this.ids, id]; this.save(); return true; },
+  toggle(id) { if (this.has(id)) this.ids = this.ids.filter(x => x !== id); else if (this.ids.length >= MAX) { toast(`Порівняти можна до ${MAX} ноутбуків. Приберіть один унизу екрана.`, 'no'); return false; } else this.ids = [...this.ids, id]; this.save(); return true; },
   save() { store.set('compare', this.ids); this.subs.forEach(f => f()); },
 };
 export function compareKey(m, o = {}) {
@@ -88,9 +83,9 @@ export function compareKey(m, o = {}) {
 
 /* ---------- коротка підказка знизу ---------- */
 let tt = 0;
-export function toast(text) { const t = document.getElementById('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3600); }
+export function toast(text, tune = 'note') { play(tune); const t = document.getElementById('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3600); }
 export async function copy(text, ok = 'Скопійовано') {
-  try { await navigator.clipboard.writeText(text); toast(ok); return true; } catch { /* немає дозволу: старий спосіб */ }
+  try { await navigator.clipboard.writeText(text); toast(ok, 'coin'); return true; } catch { /* немає дозволу: старий спосіб */ }
   const a = h('textarea', { class: 'vh', readonly: true }); a.value = text; document.body.append(a); a.select(); let done = false; try { done = document.execCommand('copy'); } catch { /* */ } a.remove(); toast(done ? ok : 'Не вдалося скопіювати. Виділіть текст вручну.'); return done;
 }
 
@@ -99,7 +94,7 @@ export function scope(parent) { const L = [], s = { alive: true, end(f) { s.aliv
 
 /* ---------- 3D вмикаємо лише тоді, коли блок наближається до екрана ---------- */
 let S3 = null, ok3 = null;
-export const load3d = () => S3 ||= import('./3d/scenes.js').then(async m => { try { await Promise.race([Promise.all([document.fonts.load('800 40px Fixel'), document.fonts.load('600 20px Fixel')]), new Promise(r => setTimeout(r, 1500))]); } catch { /* */ } ok3 = m.has3d(); document.documentElement.classList.toggle('no3d', !ok3); return m; }).catch(e => { console.warn(e); ok3 = false; document.documentElement.classList.add('no3d'); return null; });
+export const load3d = () => S3 ||= import('./3d/scenes.js').then(async m => { try { await Promise.race([Promise.all([document.fonts.load('800 40px Fixel'), document.fonts.load('600 20px Fixel'), document.fonts.load("40px 'Zozulka Pixel'")]), new Promise(r => setTimeout(r, 1500))]); } catch { /* */ } ok3 = m.has3d(); document.documentElement.classList.toggle('no3d', !ok3); return m; }).catch(e => { console.warn(e); ok3 = false; document.documentElement.classList.add('no3d'); return null; });
 export function lazy3d(page, box, make, margin = '260px') {
   let gone = false, end = null;
   const io = new IntersectionObserver(async es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); const m = await load3d(); if (gone) return; if (!m || !ok3) { box.classList.add('flat'); return; } try { const s = make(m); end = () => s?.end?.(); box.classList.add('live'); } catch (e) { console.error(e); box.classList.add('flat'); } }, { rootMargin: margin });

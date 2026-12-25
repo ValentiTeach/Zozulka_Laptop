@@ -60,6 +60,7 @@ export function canvasTex(w, h, draw, aniso = 4) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso; return t;
 }
+export const PIXEL = "'Zozulka Pixel', Fixel, sans-serif";
 export const FONT = "Fixel, 'Segoe UI', system-ui, sans-serif";
 
 /* ---------- клавіатура з українською розкладкою ---------- */
@@ -136,8 +137,8 @@ export function drawScreen(c, w, h, { code = '', sub = '', years = 0, grade = 'g
   const bg = { good: '#ffc933', mid: '#ffffff', old: '#23303b' }[grade] || '#ffc933', ink = grade === 'old' ? '#e9eef2' : '#14181c';
   c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   const m = w * .07;
-  let fs = h * .46; c.font = `800 ${fs}px ${FONT}`;
-  const tw = c.measureText(code).width; if (tw > w - m * 2) { fs *= (w - m * 2) / tw; c.font = `800 ${fs}px ${FONT}`; }
+  let fs = h * .56; c.font = `400 ${fs}px ${PIXEL}`;
+  const tw = c.measureText(code).width; if (tw > w - m * 2) { fs *= (w - m * 2) / tw; c.font = `400 ${fs}px ${PIXEL}`; }
   c.fillText(code, m - fs * .04, h * .52);
   c.font = `600 ${h * .105}px ${FONT}`; c.fillText(sub, m, h * .70); c.font = `500 ${h * .085}px ${FONT}`; c.globalAlpha = .78; c.fillText(line, m, h * .82); c.globalAlpha = 1;
   // засічки років: стільки, скільки накувала зозулька

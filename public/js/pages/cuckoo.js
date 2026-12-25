@@ -30,8 +30,8 @@ export default function cuckoo(page) {
   }
   const sel = h('select', { id: 'cu-model', onchange: () => { S.id = sel.value; sc?.set(scene(m())); show(false); } }, [...new Set(MODELS.map(x => x.brand))].map(b => h('optgroup', { label: b }, MODELS.filter(x => x.brand === b).map(x => h('option', { value: x.id }, x.name))))); sel.value = S.id;
   const qs = Q.map(([k, t, O]) => { const B = O.map(([v, l]) => { const b = key(l, { small: true, pressed: S[k] === v, onclick: () => { S[k] = S[k] === v ? '' : v; B.forEach(([q, w]) => press(q, S[k] === w)); show(false); if (innerWidth < 940) { const r = calc(); toast(r.stop ? 'З паролем у BIOS не беріть' : `Виходить ${r.n} ${years(r.n)}`); } } }); return [b, v]; }); return h('fieldset', null, h('legend', null, t), h('div', { class: 'frow' }, B.map(b => b[0]))); });
-  const sound = h('span'), call = key('Ку-ку, скільки?', { kind: 'sun', icon: 'bird', onclick: () => { show(true); stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
-  lazy3d(page, stage, M => { sound.replaceWith(soundKey(M)); sc = M.perch(stage, { center: true, tight: true, onpick: k => k === 'bird' && show(true) }); sc.set(scene(m())); return sc; });
+  const sound = soundKey(page), call = key('Ку-ку, скільки?', { kind: 'sun', icon: 'bird', onclick: () => { show(true); stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+  lazy3d(page, stage, M => { sc = M.perch(stage, { center: true, tight: true, onpick: k => k === 'bird' && show(true) }); sc.set(scene(m())); return sc; });
   const im = h('img', { class: 'hero-still', alt: '', width: 1200, height: 800 }); load3d().then(M => { if (!M || !M.has3d()) im.src = 'img/hero.webp'; }); stage.append(im); page.end(() => clearTimeout(timer));
   page.update = a => { if (byId(a)) { S.id = a; sel.value = a; sc?.set(scene(m())); show(false); } return true; };
   res.append(h('p', { class: 'result' }, big, unit), marks, why); show(false);

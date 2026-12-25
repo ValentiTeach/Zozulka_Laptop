@@ -86,19 +86,3 @@ export function makeBird() {
   };
   return api;
 }
-
-/* ---------- голос: спадна мала терція, лише після дотику ---------- */
-let ac = null;
-export const voice = { on: true };
-// iPhone дозволяє звук лише просто під час натискання, тому «будимо» його одразу, а не з першим кадром
-export const wake = () => { if (!voice.on) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch { /* без звуку теж працює */ } };
-export function cuckoo(part) {
-  if (!voice.on) return;
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
-    const t = ac.currentTime + .01, f = part ? 554 : 659, len = part ? .3 : .19, out = ac.createGain(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 2100; out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.26, t + .025); out.gain.setTargetAtTime(.17, t + .05, .06); out.gain.setTargetAtTime(0, t + len, .045);
-    [[1, 1], [2, .13], [3, .035]].forEach(([k, a]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * k * .965, t); o.frequency.linearRampToValueAtTime(f * k, t + .04); g.gain.value = a; o.connect(g).connect(lp); o.start(t); o.stop(t + len + .35); });
-    lp.connect(out).connect(ac.destination);
-  } catch (e) { /* без звуку теж працює */ }
-}
