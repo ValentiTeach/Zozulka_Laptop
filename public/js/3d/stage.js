@@ -40,14 +40,14 @@ export function studio() {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(col).multiplyScalar(k), side: T.DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
   };
-  const room = new T.Mesh(new T.SphereGeometry(30, 24, 16), new T.MeshBasicMaterial({ color: 0x4a5057, side: T.BackSide }));
+  const room = new T.Mesh(new T.SphereGeometry(30, 24, 16), new T.MeshBasicMaterial({ color: 0x515151, side: T.BackSide }));
   s.add(room);
-  const floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshBasicMaterial({ color: new T.Color(0x2273b5).multiplyScalar(.42) }));
+  const floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshBasicMaterial({ color: new T.Color(0x3f6f98).multiplyScalar(.42) }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -3; s.add(floor);
   card(16, 9, -5, 13, 5, 0xffffff, 5.2);
   card(7, 14, 15, 7, 4, 0xfff2dd, 3.2);
-  card(20, 2.4, 0, 6, -17, 0xdfeeff, 4.2);
-  card(3, 12, -17, 4, -3, 0xe6f1ff, 3);
+  card(20, 2.4, 0, 6, -17, 0xf4f6f8, 4.2);
+  card(3, 12, -17, 4, -3, 0xf4f6f8, 3);
   const p = new T.PMREMGenerator(gl());
   env = p.fromScene(s, .035).texture;
   p.dispose();

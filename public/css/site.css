@@ -344,7 +344,14 @@ select { width: auto; max-width: 100%; appearance: none; -webkit-appearance: non
 .info .why { color: var(--soft); }
 .info .cnt { min-height: 1.5em; margin-top: 8px; font-weight: 650; }
 .paper .tip { margin-top: 12px; padding: 10px 14px; background: var(--wash); color: var(--ink); } .paper .tip.bad { background: var(--badbg); color: var(--bad); }
-.no3d .tools, .no3d .pins { display: none; }
+@media (min-width: 861px) { .lab-l { position: sticky; top: 8px; } }
+.cam { position: absolute; right: 8px; bottom: 14px; display: flex; gap: 2px; }
+.shop-m { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; max-width: 520px; } .shop-m select { flex: 1; min-width: 220px; }
+.guts { display: grid; gap: 0; margin: 10px 0 0; } .guts div { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-top: 1px solid var(--hair); } .guts dt { color: var(--soft); } .guts dd { margin: 0; font-weight: 650; text-align: right; }
+.info h3 + .jobs { margin-top: 8px; } .jobs:empty { display: none; }
+.way { margin-top: 18px; } .way summary { cursor: pointer; font-weight: 650; } .way ol { margin: 8px 0 0; padding-left: 1.7em; } .way li { padding: 2px 0; } .way .ok { color: var(--soft); text-decoration: line-through; } .way .on { font-weight: 750; }
+.info .undo:disabled { opacity: .45; cursor: default; }
+.no3d .tools, .no3d .pins, .no3d .cam { display: none; }
 @media (prefers-reduced-motion: reduce) { .mk.first::after, .tools .want { animation: none; } }
 
 .info h3 { margin: 18px 0 4px; font-size: 18px; }
