@@ -1,5 +1,5 @@
 // Головна: розумний пошук, ноутбук із зозулею, добір за бюджетом, розбір, новини, форум.
-import { h, key, icon, href, link, go, mem, money, price, plural, years, yearsG, scene, byId, lapCard, lazy3d, load3d, slider, scope, MODELS, KINDS, tally, cores, os } from '../ui.js';
+import { h, key, icon, href, link, go, mem, money, price, plural, years, yearsG, scene, guts, byId, lapCard, lazy3d, load3d, slider, scope, MODELS, KINDS, tally, cores, os } from '../ui.js';
 import { field, EXAMPLES } from '../find.js';
 import { search, rank } from '../search.js';
 import { latest } from './forum.js';
@@ -81,8 +81,8 @@ function budget(page) {
 
 /* ---------- розбір, прив'язаний до прокручування ---------- */
 function teardown(page) {
-  const box = h('div', { class: 'blow', 'aria-hidden': 'true' }), sec = h('section', { class: 'band deep' }, h('div', { class: 'in split' }, box, h('div', { class: 'say' }, h('h2', null, 'Подивіться, що всередині, до того як купувати'), h('p', { class: 'lead' }, 'Візьміть викрутку й потренуйтеся на 3D-моделі: додайте пам’ять, замініть SSD чи термопасту і зберіть усе назад.'), h('p', { class: 'row' }, key('Розібрати ноутбук', { kind: 'sun', icon: 'parts', href: href('parts') }), key('Усі 13 деталей', { icon: 'catalog', href: href('parts-view') })))));
-  lazy3d(page, box, m => { const s = m.anatomy(box, { far: 1.03 }); let k = 0; const f = () => { const b = box.getBoundingClientRect(), v = Math.min(1, Math.max(0, (innerHeight * .95 - b.top) / (innerHeight * .62))); if (Math.abs(v - k) > .004) { k = v; s.explode(v); } }; k = -1; f(); addEventListener('scroll', f, { passive: true }); page.end(() => removeEventListener('scroll', f)); return s; });
+  const box = h('div', { class: 'blow', 'aria-hidden': 'true' }), sec = h('section', { class: 'band deep' }, h('div', { class: 'in split' }, box, h('div', { class: 'say' }, h('h2', null, 'Подивіться, що всередині, до того як купувати'), h('p', { class: 'lead' }, 'Візьміть викрутку й потренуйтеся на 3D-моделі: додайте пам’ять, замініть SSD чи термопасту і зберіть усе назад.'), h('p', { class: 'row' }, key('Розібрати ноутбук', { kind: 'sun', icon: 'parts', href: href('parts') }), key('Усі деталі', { icon: 'catalog', href: href('parts-view') })))));
+  lazy3d(page, box, m => { const s = m.anatomy(box, guts(byId('t480')), { far: 1.03 }); let k = 0; const f = () => { const b = box.getBoundingClientRect(), v = Math.min(1, Math.max(0, (innerHeight * .95 - b.top) / (innerHeight * .62))); if (Math.abs(v - k) > .004) { k = v; s.explode(v); } }; k = -1; f(); addEventListener('scroll', f, { passive: true }); page.end(() => removeEventListener('scroll', f)); return s; });
   const im = h('img', { class: 'hero-still', alt: '', loading: 'lazy' }); load3d().then(m => { if (!m || !m.has3d()) im.src = 'img/parts.webp'; }); box.append(im); return sec;
 }
 

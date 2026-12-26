@@ -1,5 +1,7 @@
 // Спільні цеглинки сторінок: елементи, 3D-клавіші, картки ноутбуків, порівняння, підказки.
 import { MODELS, SRC, TASKS, KINDS } from './data/models.js';
+import { inside } from './data/inside.js';
+import { plural } from './words.js';
 import { risk } from './data/risks.js';
 import { iconPath } from './pixel.js';
 import { play } from './audio/sfx.js';
@@ -10,7 +12,7 @@ export const NB = '\u00a0';
 export const byId = id => MODELS.find(m => m.id === id);
 export const money = n => Math.round(n).toLocaleString('uk-UA').replace(/\s/g, NB);
 export const price = m => `${money(m.p[0])}–${money(m.p[1])}${NB}₴`;
-export const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a > 1 && a < 5 && (b < 12 || b > 14) ? few : many; };
+export { plural };
 export const GRADE = { good: 'Хороший', mid: 'Середній', old: 'Старий' };
 
 /* ---------- елементи. Рядки завжди стають текстом, а не розміткою ---------- */
@@ -57,7 +59,12 @@ export const coresShort = m => { if (!m.ct) return cores(m); const t = m.ct.repl
 export const ram = m => `до ${m.ramMax} ГБ пам’яті`;
 export const os = m => m.mac ? 'macOS' : m.chrome ? 'ChromeOS' : m.w11 ? 'Windows 11' : typeof m.gen === 'number' && m.gen < 4 ? 'Linux' : 'Windows 10';
 // те, що видно на екрані 3D-моделі
-export const scene = m => ({ spec: { id: m.id, body: m.body, mm: m.mm, scr: m.scr, num: m.num, wide: /[×x]\s?(1200|1600|1664|1800)/.test(m.res) ? 1.6 : 16 / 9 }, info: { code: m.code, sub: price(m), line: `${coresShort(m)}, ${os(m)}`, years: m.life, grade: m.g } });
+export const scene = m => ({ spec: { id: m.id, name: m.code, body: m.body, mm: m.mm, scr: m.scr, num: m.num, wide: /[×x]\s?(1200|1600|1664|1800)/.test(m.res) ? 1.6 : 16 / 9 }, info: { code: m.code, sub: price(m), line: `${coresShort(m)}, ${os(m)}`, years: m.life, grade: m.g } });
+
+// те саме для майстерні: зовнішність і нутрощі однієї моделі
+export const guts = m => ({ spec: scene(m).spec, inside: insides(m), name: m.name, code: m.code });
+// cap: скільки ГБ має нова планка, щоб усі разом не перевищили межу моделі
+export const insides = m => { const i = inside(m); return { ...i, cap: i.ram && 16 * i.ram <= m.ramMax ? 16 : i.ram && 8 * i.ram <= m.ramMax ? 8 : 4 }; };
 
 /* ---------- пам'ять сторінок: те, що введено, не губиться між сторінками й оновленнями ---------- */
 export const mem = { q: '', filters: {}, sort: 'fit', check: {}, cost: {}, cuckoo: {}, draft: {}, replies: {}, forum: {}, budget: 10000 };

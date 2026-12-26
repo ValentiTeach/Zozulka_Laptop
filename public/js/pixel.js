@@ -4,6 +4,7 @@ const I = {
   search: '.XXXX|X....X|X....X|X....X|X....X|.XXXX|.....XX|......XX|.......XX|........X',
   close: '|.X......X|..X....X|...X..X|....XX|....XX|...X..X|..X....X|.X......X',
   plus: '|....XX|....XX|....XX|.XXXXXXXX|.XXXXXXXX|....XX|....XX|....XX',
+  minus: '||||.XXXXXXXX|.XXXXXXXX',
   check: '||.........X|........XX|.......XX|X.....XX|XX...XX|.XX.XX|..XXX|...X',
   alert: '.XXXXXXXX|XXXX..XXXX|XXXX..XXXX|XXXX..XXXX|XXXX..XXXX|XXXXXXXXXX|XXXX..XXXX|XXXX..XXXX|XXXXXXXXXX|.XXXXXXXX',
   scale: '....XX|.XXXXXXXX|.X..XX..X|.X..XX..X|X.X.XX.X.X|XXX.XX.XXX|....XX|....XX|..XXXXXX',

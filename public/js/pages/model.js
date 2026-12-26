@@ -39,7 +39,7 @@ export default function model(page) {
       h('div', { class: 'paper' }, h('h2', null, 'Для чого підійде'), h('table', { class: 'fit-t' }, h('tbody', null, TASKS.map((t, i) => h('tr', null, h('th', { scope: 'row' }, t), h('td', null, seg(m.t[i])), h('td', null, WORD[m.t[i]])))))))),
     h('section', { class: 'band' }, h('div', { class: 'in duo' },
       h('div', { class: 'paper' }, h('h2', null, 'За що люблять'), li(m.plus, 'plus'), h('h2', null, 'З чим миритися'), li(m.minus, 'close')),
-      h('div', { class: 'paper' }, h('h2', null, 'Перевірте саме в цій моделі'), li(m.check, 'check'), h('p', null, link('guide-check', 'Повний огляд за 15 хвилин')), h('h2', null, 'Що покращити'), h('p', null, rich(m.up)), h('p', null, link('parts', 'Потренуватися розбирати у 3D'))))),
+      h('div', { class: 'paper' }, h('h2', null, 'Перевірте саме в цій моделі'), li(m.check, 'check'), h('p', null, link('guide-check', 'Повний огляд за 15 хвилин')), h('h2', null, 'Що покращити'), h('p', null, rich(m.up)), h('p', null, link('parts-on-' + m.id, `Розібрати ${m.code} у 3D`))))),
     h('section', { class: 'band' }, h('div', { class: 'in' }, h('h2', null, 'Характеристики'), h('dl', { class: 'spec paper' }, spec.map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))))),
     h('section', { class: 'band' }, h('div', { class: 'in' }, h('h2', null, 'Схожі за ціною'), h('div', { class: 'laps three' }, near(m).map(x => lapCard(page, x))))), wrap);
 }

@@ -10,7 +10,7 @@ export { workshop } from './workshop.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 export const floor = (k = .3, y = 0) => { const f = new T.Mesh(once('floor', () => new T.PlaneGeometry(40, 40)), new T.ShadowMaterial({ opacity: k, color: 0x02101f })); f.rotation.x = -Math.PI / 2; f.position.y = y; f.receiveShadow = true; return f; };
-export const sky = (k = .7) => new T.HemisphereLight(0xffffff, 0x7fb2de, k);
+export const sky = (k = .7) => new T.HemisphereLight(0xffffff, 0xaebdc9, k);
 
 /* ---------- дрібниці на килимку ---------- */
 export function screwdriver() {
@@ -110,7 +110,7 @@ export function card(box, m, o = {}) {
       lap.open(1.88 * ease(clamp(p))); lap.group.rotation.y = lerp(-.95, -.46, out(p)) + rot; return go;
     },
   });
-  lap = makeLaptop(m.spec); lap.show(m.info, 512); const g = lap.group; view.scene.add(g); g.add(blob(lap.W, lap.D, .6));
+  lap = makeLaptop(m.spec, 1); lap.show(m.info, 512); const g = lap.group; view.scene.add(g); g.add(blob(lap.W, lap.D, .6));
   const l = new T.DirectionalLight(0xffffff, 1.9); l.position.set(-3, 7, 5); view.scene.add(l, sky(.7));
   cards.add(state); bindScroll();
   const mv = e => { if (e.pointerType === 'touch') return; const b = hot.getBoundingClientRect(); rotT = ((e.clientX - b.left) / b.width - .5) * 1.1; kick(); }, lv = () => { rotT = 0; kick(); };
@@ -142,7 +142,7 @@ export function viewer(box, m) {
     after(v, c) { if (dims) drawDims(v, c); },
   });
   paper.position.set(0, .004, 0); paper.receiveShadow = true;
-  lap.show(m.info, 1024); view.key(-3, 8, 4.4, 2.35, 4.4, 1024); { const f = new T.DirectionalLight(0xffffff, 1.5); f.position.set(1.5, -1.2, 7); view.scene.add(f); } view.scene.add(sky(), floor(.32), rig); rig.add(lap.group, paper);
+  lap.show(m.info, 1024); view.key(-3, 8, 4.4, 2.35, 4.4, 1024); { const f = new T.DirectionalLight(0xffffff, 1.9); f.position.set(1.5, -1.2, 7); view.scene.add(f); } view.scene.add(sky(), floor(.32), rig); rig.add(lap.group, paper);
   drag(box, (dx, dy) => { yawT += dx * .0095; tiltT = clamp(tiltT + dy * .005, .04, 1.42); kick(); });
   function drawDims(v, c) {
     const { W, D, H } = lap, w3 = (x, y, z) => { const p = view.at(lap.group.localToWorld(V(x, y, z))); return [p[0] * v.dpr, p[1] * v.dpr]; }, d = v.dpr, s = m.spec.mm;
@@ -163,16 +163,16 @@ export function viewer(box, m) {
 }
 
 /* ---------- розбір на деталі ---------- */
-export function anatomy(box, o = {}) {
-  const A = makeParts(), rig = new T.Group(); let k = 0, kT = 1, yaw = -.5, yawT = -.42, tilt = .5, tiltT = .5, sel = null, f = 0, wide = true, base = 12, midY = .4, spin = 0; const tmp = V(0, 0, 0), keep = new Map();
+export function anatomy(box, m, o = {}) {
+  const A = makeParts(m), rig = new T.Group(); let k = 0, kT = 1, yaw = -.5, yawT = -.42, tilt = .5, tiltT = .5, sel = null, f = 0, wide = true, base = 12, midY = .4, spin = 0; const tmp = V(0, 0, 0), keep = new Map();
   const sg = floor(.26, -1.32);
   const view = new View(box, {
-    fov: 24, big: true, env: .95, onfit(v, w, h) { wide = w / h > 1.05; base = Math.max(15.7, 4.9 / (.425 * w / h)) * (o.far || 1); },
+    fov: 24, big: true, env: .95, onfit(v, w, h) { wide = w / h > 1.05; base = Math.max(16.3, 4.9 / (.425 * w / h)) * (o.far || 1) * Math.max(.92, A.W / 3.37); },
     frame(v, dt) {
       const b = [k, yaw, tilt, f]; k = calm.matches ? kT : near(k, kT, 3.6, dt); yaw = near(yaw, yawT, 9, dt); tilt = near(tilt, tiltT, 9, dt); f = near(f, sel ? 1 : 0, 7, dt); if (calm.matches) { yaw = yawT; tilt = tiltT; f = sel ? 1 : 0; }
       A.set(k); rig.rotation.y = yaw; sg.position.y = lerp(-.02, -1.32, k);
-      if (sel === 'cooler' && !calm.matches) { spin = Math.min(9, spin + dt * 7); A.P.cooler.userData.rotor.rotation.y += spin * dt; }
-      const r = base * lerp(.84, 1, k); v.cam.position.set(0, Math.sin(tilt) * r + midY, Math.cos(tilt) * r); v.cam.lookAt(0, lerp(.62, .98, k), 0);
+      if (sel === 'cooler' && !calm.matches) { spin = Math.min(9, spin + dt * 7); A.rotors.forEach(q => { q.rotation.y += spin * dt; }); }
+      const r = base * lerp(.84, 1, k); v.cam.position.set(0, Math.sin(tilt) * r + midY, Math.cos(tilt) * r); v.cam.lookAt(0, lerp(.62, 1.04, k), 0);
       return b.some((q, i) => Math.abs(q - [k, yaw, tilt, f][i]) > 3e-4) || (sel === 'cooler' && !calm.matches);
     },
     after(v, c) { if (sel && f > .01) ghost(v, c); o.onframe?.(tags(), k); },
@@ -184,7 +184,7 @@ export function anatomy(box, o = {}) {
     keep.clear(); const t = sel; A.root.traverse(q => { if (q.isMesh) { keep.set(q, q.visible); q.visible = q.visible && q.userData.k === t; } }); sg.visible = false;
     v.pass(v.w, v.h); keep.forEach((vis, q) => { q.visible = vis; }); sg.visible = true;
   }
-  const names = ['lid', 'panel', 'kb', 'pad', 'cooler', 'board', 'ram', 'wifi', 'cmos', 'jack', 'ssd', 'battery', 'bottom'];
+  const names = ['lid', 'panel', 'kb', 'pad', 'cooler', 'board', 'ram', 'wifi', 'cmos', 'jack', 'ssd', 'battery', 'ext', 'odd', 'bottom'].filter(k => A.P[k]);
   const tags = () => names.map(n => { const [x, y] = view.at(A.tagOf(n, tmp)); return { k: n, x, y }; });
   drag(box, (dx, dy) => { yawT += dx * .008; tiltT = clamp(tiltT + dy * .004, .12, 1.2); kick(); });
   const ray = new T.Raycaster(); let dx0 = 0, dy0 = 0; box.addEventListener('pointerdown', e => { dx0 = e.clientX; dy0 = e.clientY; });
